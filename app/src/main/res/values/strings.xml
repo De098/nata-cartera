@@ -66,6 +66,8 @@
     <string name="billete_tren_sin_ruta">Train ticket</string>
     <string name="billete_tren_resumen">train %1$s, %2$s</string>
     <string name="billete_tren_resumen_sin_ruta">train, %1$s</string>
+    <string name="billete_renfe">Renfe · train %1$s</string>
+    <string name="billete_renfe_resumen">Renfe train %1$s, coach %2$s, seat %3$s, locator %4$s, %5$s (the code doesn\'t include the time)</string>
     <string name="billete_a_las"> at %1$s</string>
     <string name="err_pon_nombre">Add a name</string>
     <string name="err_pon_dia">Add the event date</string>

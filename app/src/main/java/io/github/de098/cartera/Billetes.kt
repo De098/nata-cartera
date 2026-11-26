@@ -13,7 +13,7 @@ import java.util.zip.Inflater
  */
 object Billetes {
     /** Lo reconocido: «tipo» es «avion» o «tren»; «hora» puede faltar; «resumen» es la línea que se enseña a la persona. */
-    class Datos(val tipo: String, val nombre: String, val fecha: LocalDate, val hora: LocalTime?, val resumen: String)
+    class Datos(val tipo: String, val nombre: String, val fecha: LocalDate, val hora: LocalTime?, val resumen: String, val numero: String? = null)
 
 
     private fun fechaTexto(f: LocalDate, h: LocalTime?): String =
@@ -29,6 +29,7 @@ object Billetes {
             if (b != null && b.size > 20 && b[0] == '#'.code.toByte() && b[1] == 'U'.code.toByte() && b[2] == 'T'.code.toByte())
                 uic(b, hoy)?.let { return it }
             val t = texto ?: bytes?.toString(Charsets.ISO_8859_1) ?: return null
+            renfe(t, hoy)?.let { return it }
             return bcbp(t, hoy)
         } catch (_: Exception) { return null }
     }
@@ -57,6 +58,23 @@ object Billetes {
         val vuelo = aerolinea + (if (sinCeros[0].isDigit()) sinCeros else "0$sinCeros")
         return Datos("avion", Nucleo.s(R.string.billete_vuelo, vuelo, origen, destino), fecha, null,
             Nucleo.s(R.string.billete_vuelo_resumen, vuelo, origen, destino, fechaTexto(fecha, null)))
+    }
+
+    // ---------------------------------------------------------------- Renfe (QR propio)
+
+    // 13 cifras de billete, origen (5), destino (5), fecha DDMMAA, tren (5), coche (3), plaza (3), 3 sin identificar, localizador (6) y «..» + relleno
+    private val RENFE = Regex("^(\\d{13})(\\d{5})(\\d{5})(\\d{2})(\\d{2})(\\d{2})(\\d{5})(\\d{3})([0-9A-Z]{3})(\\d{3})([A-Z0-9]{6})\\.\\..*$")
+
+    fun renfe(t: String, hoy: LocalDate = LocalDate.now()): Datos? {
+        val m = RENFE.matchEntire(t.trim()) ?: return null
+        val g = m.groupValues
+        val fecha = try { LocalDate.of(2000 + g[6].toInt(), g[5].toInt(), g[4].toInt()) } catch (_: Exception) { return null }
+        val tren = g[7]
+        val coche = g[8].trimStart('0').ifEmpty { "0" }
+        val plaza = g[9].trimStart('0').ifEmpty { "0" }
+        val loc = g[11]
+        return Datos("tren", Nucleo.s(R.string.billete_renfe, tren), fecha, null,
+            Nucleo.s(R.string.billete_renfe_resumen, tren, coche, plaza, loc, fechaTexto(fecha, null)), loc)
     }
 
     // ---------------------------------------------------------------- UIC 918.3

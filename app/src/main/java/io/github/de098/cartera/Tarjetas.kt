@@ -145,8 +145,10 @@ object Tarjetas {
     fun reconocerCodigo(texto: String?, bytes: ByteArray?): JSONObject? {
         val d = Billetes.analizar(texto, bytes) ?: return null
         val ev = if (d.hora != null) d.fecha.atTime(d.hora).format(Nucleo.ISO_MIN) else d.fecha.toString()
-        return JSONObject().put("tipo", d.tipo).put("nombre", d.nombre).put("evento", ev)
+        val j = JSONObject().put("tipo", d.tipo).put("nombre", d.nombre).put("evento", ev)
             .put("eventoHora", d.hora != null).put("resumen", d.resumen)
+        if (d.numero != null) j.put("numero", d.numero)
+        return j
     }
 
     /** «Reconocer fecha» en una tarjeta ya guardada: vuelve a pasar el analizador por su código. */

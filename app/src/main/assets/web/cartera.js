@@ -330,8 +330,10 @@ function pintarVer() {
   img.onerror = () => { img.hidden = true; err.hidden = false; err.textContent = tr("err_dibujar"); };
   if (hay) img.src = urlCodigo(t.tipo, c, !!t.bruto);
   const n = $("#vnum");
-  n.textContent = t.numero || "";
-  n.hidden = !t.numero;
+  // si el «número» es el propio contenido de un código 2D largo, no se enseña (sería un chorro de cifras)
+  const soloContenido = !t.codigo && ["QR_CODE", "AZTEC", "PDF_417", "DATA_MATRIX"].includes(t.tipo) && (t.numero || "").length > 20;
+  n.textContent = soloContenido ? "" : (t.numero || "");
+  n.hidden = !t.numero || soloContenido;
   n.classList.toggle("largo", (t.numero || "").length > 20);
 
   const info = [];
@@ -528,6 +530,12 @@ function aplicarReconocido(r) {
   $("#efecha").value = r.evento.slice(0, 10);
   $("#ehora").value = r.eventoHora ? r.evento.slice(11, 16) : "";
   if (!$("#enombre").value.trim()) $("#enombre").value = r.nombre;
+  if (r.numero) {   // billete que lleva un localizador (Renfe…): el código entero se dibuja y debajo se enseña solo el localizador
+    if (!ed.codigo) ed.codigo = $("#enumero").value.trim();
+    $("#enumero").value = r.numero;
+    edNumeroOrig = r.numero;   // lo ha puesto el código: no es «otro número»
+    vistaPrevia();
+  }
   const l = $("#eleido");
   l.textContent = tr("leido", r.resumen);
   l.hidden = false;

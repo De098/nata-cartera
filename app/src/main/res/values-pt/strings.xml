@@ -66,6 +66,8 @@
     <string name="billete_tren_sin_ruta">Bilhete de comboio</string>
     <string name="billete_tren_resumen">comboio %1$s, %2$s</string>
     <string name="billete_tren_resumen_sin_ruta">comboio, %1$s</string>
+    <string name="billete_renfe">Renfe · comboio %1$s</string>
+    <string name="billete_renfe_resumen">comboio Renfe %1$s, carruagem %2$s, lugar %3$s, localizador %4$s, %5$s (o código não inclui a hora)</string>
     <string name="billete_a_las">" às %1$s"</string>
     <string name="err_pon_nombre">Indique um nome</string>
     <string name="err_pon_dia">Indique a data do evento</string>
