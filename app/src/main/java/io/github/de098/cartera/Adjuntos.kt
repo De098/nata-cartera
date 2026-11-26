@@ -1,12 +1,15 @@
 package io.github.de098.cartera
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.ext.SdkExtensions
 import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -149,11 +152,32 @@ object Adjuntos {
         }
     } catch (_: Throwable) { null }   // también OutOfMemoryError: sin código y listo
 
-    /** Un código leído tal como lo entiende la página (el mismo mensaje que al escanear). */
-    fun jsonCodigo(texto: String, formato: String, bytes: ByteArray?): JSONObject {
+    /**
+     * Texto de las primeras páginas de un PDF con la API del sistema (Android 15 y extensión S 13 o más). Devuelve null
+     * si no se puede o si falla cualquier cosa.
+     */
+    @Synchronized
+    @SuppressLint("NewApi")   // la comprobación de versión y de extensión está hecha justo debajo
+    fun textoPdf(f: File): String? = try {
+        if (Build.VERSION.SDK_INT >= 35 && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 13) {
+            ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                PdfRenderer(pfd).use { r ->
+                    val sb = StringBuilder()
+                    for (n in 0 until minOf(3, r.pageCount)) {
+                        val p = r.openPage(n)
+                        try { for (c in p.textContents) sb.append(c.text).append('\n') } finally { p.close() }
+                    }
+                    sb.toString().takeIf { it.isNotBlank() }
+                }
+            }
+        } else null
+    } catch (_: Throwable) { null }
+
+    /** Un código leído tal como lo entiende la página (el mismo mensaje que al escanear). El texto del PDF, si lo hay, sirve para sacar la hora. */
+    fun jsonCodigo(texto: String, formato: String, bytes: ByteArray?, textoPdf: String? = null): JSONObject {
         val o = JSONObject().put("tipo", "codigo").put("numero", texto).put("formato", formato)
         if (bytes != null) o.put("bruto", java.util.Base64.getEncoder().encodeToString(bytes))
-        try { Tarjetas.reconocerCodigo(texto, bytes)?.let { o.put("reconocido", it) } } catch (_: Exception) {}
+        try { Tarjetas.reconocerCodigo(texto, bytes, textoPdf)?.let { o.put("reconocido", it) } } catch (_: Exception) {}
         return o
     }
 }

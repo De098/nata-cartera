@@ -23,13 +23,37 @@ object Billetes {
      * `texto` es lo leído por ZXing y `bytes` los octetos en bruto (si el código era binario). `hoy` solo se
      * cambia en las pruebas.
      */
-    fun analizar(texto: String?, bytes: ByteArray?, hoy: LocalDate = LocalDate.now()): Datos? {
+    fun analizar(texto: String?, bytes: ByteArray?, hoy: LocalDate = LocalDate.now(), textoPdf: String? = null): Datos? {
+        try {
+            val d = analizarSinHora(texto, bytes, hoy, textoPdf) ?: return null
+            if (d.hora != null || textoPdf == null) return d
+            // el código no lleva hora pero el PDF sí la escribe: se completa (por si el tipo no la usa, se pone al menos la hora)
+            val h = horaDeTexto(textoPdf, d.fecha) ?: return d
+            return Datos(d.tipo, d.nombre, d.fecha, h, d.resumen, d.numero)
+        } catch (_: Exception) { return null }
+    }
+
+    private val FECHA_TEXTO = Regex("(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4}|\\d{2})(?!\\d)")
+    private val HORA_TEXTO = Regex("^[\\s\\S]{0,120}?(?<!\\d)([01]?\\d|2[0-3]):([0-5]\\d)(?!\\d)")
+
+    /** La hora que sigue (a ≤ 120 caracteres: en el orden interno del PDF puede ir algo lejos) a la PRIMERA aparición de [fecha] escrita como d/m/aaaa o d/m/aa en [texto]. */
+    fun horaDeTexto(texto: String, fecha: LocalDate): LocalTime? {
+        for (m in FECHA_TEXTO.findAll(texto)) {
+            val a = m.groupValues[3].toInt().let { if (it < 100) 2000 + it else it }
+            if (m.groupValues[1].toInt() != fecha.dayOfMonth || m.groupValues[2].toInt() != fecha.monthValue || a != fecha.year) continue
+            val h = HORA_TEXTO.find(texto.substring(m.range.last + 1)) ?: continue
+            return LocalTime.of(h.groupValues[1].toInt(), h.groupValues[2].toInt())
+        }
+        return null
+    }
+
+    private fun analizarSinHora(texto: String?, bytes: ByteArray?, hoy: LocalDate, textoPdf: String?): Datos? {
         try {
             val b = bytes ?: texto?.takeIf { it.all { c -> c.code < 256 } }?.toByteArray(Charsets.ISO_8859_1)
             if (b != null && b.size > 20 && b[0] == '#'.code.toByte() && b[1] == 'U'.code.toByte() && b[2] == 'T'.code.toByte())
                 uic(b, hoy)?.let { return it }
             val t = texto ?: bytes?.toString(Charsets.ISO_8859_1) ?: return null
-            renfe(t, hoy)?.let { return it }
+            renfe(t, hoy, textoPdf)?.let { return it }
             return bcbp(t, hoy)
         } catch (_: Exception) { return null }
     }
@@ -65,7 +89,7 @@ object Billetes {
     // 13 cifras de billete, origen (5), destino (5), fecha DDMMAA, tren (5), coche (3), plaza (3), 3 sin identificar, localizador (6) y «..» + relleno
     private val RENFE = Regex("^(\\d{13})(\\d{5})(\\d{5})(\\d{2})(\\d{2})(\\d{2})(\\d{5})(\\d{3})([0-9A-Z]{3})(\\d{3})([A-Z0-9]{6})\\.\\..*$")
 
-    fun renfe(t: String, hoy: LocalDate = LocalDate.now()): Datos? {
+    fun renfe(t: String, hoy: LocalDate = LocalDate.now(), textoPdf: String? = null): Datos? {
         val m = RENFE.matchEntire(t.trim()) ?: return null
         val g = m.groupValues
         val fecha = try { LocalDate.of(2000 + g[6].toInt(), g[5].toInt(), g[4].toInt()) } catch (_: Exception) { return null }
@@ -73,8 +97,10 @@ object Billetes {
         val coche = g[8].trimStart('0').ifEmpty { "0" }
         val plaza = g[9].trimStart('0').ifEmpty { "0" }
         val loc = g[11]
-        return Datos("tren", Nucleo.s(R.string.billete_renfe, tren), fecha, null,
-            Nucleo.s(R.string.billete_renfe_resumen, tren, coche, plaza, loc, fechaTexto(fecha, null)), loc)
+        val hora = textoPdf?.let { horaDeTexto(it, fecha) }   // el QR no la lleva, pero el PDF la escribe
+        val resumen = if (hora != null) Nucleo.s(R.string.billete_renfe_resumen_hora, tren, coche, plaza, loc, fechaTexto(fecha, hora))
+            else Nucleo.s(R.string.billete_renfe_resumen, tren, coche, plaza, loc, fechaTexto(fecha, null))
+        return Datos("tren", Nucleo.s(R.string.billete_renfe, tren), fecha, hora, resumen, loc)
     }
 
     // ---------------------------------------------------------------- UIC 918.3

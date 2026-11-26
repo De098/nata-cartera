@@ -331,7 +331,7 @@ class MainActivity : Activity() {
 
     /** Manda un mensaje a la página (window.alNativo); si aún no ha cargado, espera. */
     /** Un código leído para la página: el texto, el tipo, los octetos en bruto (base64, si es binario) y lo que reconoce [Billetes]. */
-    private fun mensajeCodigo(texto: String, formato: String, bytes: ByteArray?): JSONObject = Adjuntos.jsonCodigo(texto, formato, bytes)
+    private fun mensajeCodigo(texto: String, formato: String, bytes: ByteArray?, textoPdf: String? = null): JSONObject = Adjuntos.jsonCodigo(texto, formato, bytes, textoPdf)
 
     private fun enviar(o: JSONObject) {
         val js = "window.alNativo && alNativo($o)"
@@ -452,7 +452,7 @@ class MainActivity : Activity() {
                         // un PDF (billete de tren…) suele llevar el código dentro: se busca y se manda con el adjunto
                         if (ficha.optString("tipo") == "pdf") {
                             Adjuntos.archivo(tarjetaAdjunto, ficha.optString("f"))?.let { f ->
-                                Adjuntos.buscarCodigo(f)?.let { msj.put("codigo", mensajeCodigo(it.texto, it.tipo, it.bytes)) }
+                                Adjuntos.buscarCodigo(f)?.let { msj.put("codigo", mensajeCodigo(it.texto, it.tipo, it.bytes, Adjuntos.textoPdf(f))) }
                             }
                         }
                         enviar(msj)

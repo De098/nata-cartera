@@ -68,6 +68,7 @@
     <string name="billete_tren_resumen_sin_ruta">Zug, %1$s</string>
     <string name="billete_renfe">Renfe · Zug %1$s</string>
     <string name="billete_renfe_resumen">Renfe-Zug %1$s, Wagen %2$s, Platz %3$s, Buchungscode %4$s, %5$s (der Code enthält keine Uhrzeit)</string>
+    <string name="billete_renfe_resumen_hora">Renfe-Zug %1$s, Wagen %2$s, Platz %3$s, Buchungscode %4$s, %5$s</string>
     <string name="billete_a_las">" um %1$s Uhr"</string>
     <string name="err_pon_nombre">Gib einen Namen ein</string>
     <string name="err_pon_dia">Gib das Datum der Veranstaltung ein</string>

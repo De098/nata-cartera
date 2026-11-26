@@ -142,8 +142,8 @@ object Tarjetas {
     }
 
     /** Lo que reconoce [Billetes] del código, como JSON para la página (nombre, evento, eventoHora, tipo, resumen), o null. */
-    fun reconocerCodigo(texto: String?, bytes: ByteArray?): JSONObject? {
-        val d = Billetes.analizar(texto, bytes) ?: return null
+    fun reconocerCodigo(texto: String?, bytes: ByteArray?, textoPdf: String? = null): JSONObject? {
+        val d = Billetes.analizar(texto, bytes, textoPdf = textoPdf) ?: return null
         val ev = if (d.hora != null) d.fecha.atTime(d.hora).format(Nucleo.ISO_MIN) else d.fecha.toString()
         val j = JSONObject().put("tipo", d.tipo).put("nombre", d.nombre).put("evento", ev)
             .put("eventoHora", d.hora != null).put("resumen", d.resumen)
