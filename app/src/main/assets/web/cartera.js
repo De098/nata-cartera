@@ -153,6 +153,10 @@ const ICO = (() => {
     d += (d ? " L" : "M") + (24 + r * Math.cos(t)).toFixed(1) + "," + (24 + r * Math.sin(t)).toFixed(1);
   }
   return {
+    // documento (PDF) con la esquina doblada, renglones y un código: «Abrir PDF» / «Ver imagen»
+    doc: svg48(`<path d="M10,9 a4,4 0 0 1 4,-4 H28 L38,15 V39 a4,4 0 0 1 -4,4 H14 a4,4 0 0 1 -4,-4 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M28,5 V12 a3,3 0 0 0 3,3 H38" fill="${C}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>` +
+      l(16, 15, 22) + l(16, 22, 32) + `<rect x="16" y="28" width="9" height="9" rx="1.5" fill="${AC}"/>` + l(29, 30, 32, C, 2.6) + l(29, 35, 32, C, 2.6)),
     editar: svg48(`<g transform="rotate(45 24 24)"><rect x="19" y="6" width="10" height="27" rx="2" fill="${AC}" stroke="${G}" stroke-width="3"/><path d="M19,33 L24,43 L29,33 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><line x1="19" y1="12" x2="29" y2="12" stroke="${G}" stroke-width="3"/></g>`),
     ver: svg48(`<path d="M5,24 Q24,6 43,24 Q24,42 5,24 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="6.5" fill="${C}"/><circle cx="24" cy="24" r="2.8" fill="${AC}"/>`),
     cal: svg48(hoja(14) + l(15, 21, 33) + `<g stroke="${C}" stroke-width="2.6" stroke-linecap="round"><line x1="19.5" y1="26" x2="19.5" y2="38"/><line x1="28.5" y1="26" x2="28.5" y2="38"/></g>` + l(14.5, 29, 33.5, C, 2.6) + l(14.5, 35, 33.5, C, 2.6) + `<rect x="21.5" y="30.5" width="5" height="4" rx="1" fill="${AC}"/>` + anillas),
@@ -174,7 +178,7 @@ function opcionesHtml(t) {
     ["editar", ICO.editar, tr("editar")],
   ];
   const adj = t.adjuntos || [];
-  if (adj.length) o.push(["adjuntos", ICO.ver, adj.some(a => a.tipo === "pdf") ? tr("abrir_pdf") : tr("ver_imagen")]);
+  if (adj.length) o.push(["adjuntos", ICO.doc, adj.some(a => a.tipo === "pdf") ? tr("abrir_pdf") : tr("ver_imagen")]);
   if (c) o.push(["contenido", ICO.ver, tr("ver_contenido")], ["reconocer", ICO.cal, tr("reconocer")]);
   o.push(["inicio", ICO.casa, tr("a_inicio")], null, ["archivar", ICO.archivar, tr("archivar")], ["borrar", ICO.borrar, tr("borrar"), "peligro"]);
   return o.map(x => x ? `<button data-op="${x[0]}" class="${x[3] || ""}"><span class="ic">${x[1]}</span>${esc(x[2])}</button>` : '<hr>').join("");
