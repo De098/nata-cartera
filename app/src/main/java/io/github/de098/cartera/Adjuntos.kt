@@ -116,4 +116,44 @@ object Adjuntos {
                 } finally { p.close() }
             }
         }
+
+    /**
+     * Busca un código (QR, Aztec…) en las primeras páginas de un PDF: cada página se dibuja a 2000 px de ancho sobre
+     * fondo blanco y, si no se lee, se prueba de nuevo más pequeña (a 1200 px). Devuelve null si no hay ninguno.
+     */
+    @Synchronized
+    fun buscarCodigo(f: File): Codigos.Leido? = try {
+        ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+            PdfRenderer(pfd).use { r ->
+                var hallado: Codigos.Leido? = null
+                for (n in 0 until minOf(3, r.pageCount)) {
+                    val p = r.openPage(n)
+                    var bmp: Bitmap? = null
+                    try {
+                        val ancho = 2000
+                        val alto = (ancho.toLong() * p.height / p.width).toInt().coerceIn(1, 4000)
+                        bmp = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(Color.WHITE)
+                        p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        hallado = Codigos.leerBitmap(bmp)
+                        if (hallado == null) {
+                            val chico = Bitmap.createScaledBitmap(bmp, 1200, (alto * 1200L / ancho).toInt().coerceAtLeast(1), true)
+                            hallado = Codigos.leerBitmap(chico)
+                            chico.recycle()
+                        }
+                    } finally { bmp?.recycle(); p.close() }
+                    if (hallado != null) break
+                }
+                hallado
+            }
+        }
+    } catch (_: Throwable) { null }   // también OutOfMemoryError: sin código y listo
+
+    /** Un código leído tal como lo entiende la página (el mismo mensaje que al escanear). */
+    fun jsonCodigo(texto: String, formato: String, bytes: ByteArray?): JSONObject {
+        val o = JSONObject().put("tipo", "codigo").put("numero", texto).put("formato", formato)
+        if (bytes != null) o.put("bruto", java.util.Base64.getEncoder().encodeToString(bytes))
+        try { Tarjetas.reconocerCodigo(texto, bytes)?.let { o.put("reconocido", it) } } catch (_: Exception) {}
+        return o
+    }
 }

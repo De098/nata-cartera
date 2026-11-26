@@ -173,6 +173,8 @@ function opcionesHtml(t) {
     ["fijar", CHINCHETA.replace("chincheta","chincheta-op"), t.favorita ? tr("quitar_fijo") : tr("fijar")],
     ["editar", ICO.editar, tr("editar")],
   ];
+  const adj = t.adjuntos || [];
+  if (adj.length) o.push(["adjuntos", ICO.ver, adj.some(a => a.tipo === "pdf") ? tr("abrir_pdf") : tr("ver_imagen")]);
   if (c) o.push(["contenido", ICO.ver, tr("ver_contenido")], ["reconocer", ICO.cal, tr("reconocer")]);
   o.push(["inicio", ICO.casa, tr("a_inicio")], null, ["archivar", ICO.archivar, tr("archivar")], ["borrar", ICO.borrar, tr("borrar"), "peligro"]);
   return o.map(x => x ? `<button data-op="${x[0]}" class="${x[3] || ""}"><span class="ic">${x[1]}</span>${esc(x[2])}</button>` : '<hr>').join("");
@@ -263,6 +265,10 @@ async function accionTarjeta(op, t) {
       await api("/cartera/favorita", "POST", {id: t.id, valor: !t.favorita});
       await cargar();
     } else if (op === "editar") abrirEditor(t);
+    else if (op === "adjuntos") {
+      const a = (t.adjuntos || []).find(x => x.tipo === "pdf") || t.adjuntos[0];
+      if (puente) puente.abrirAdjunto(t.id, a.f); else avisar(tr("solo_app"));
+    }
     else if (op === "contenido") abrirContenido(t);
     else if (op === "reconocer") {
       const r = await api("/cartera/reconocer", "POST", t.id);
@@ -342,8 +348,9 @@ function pintarVer() {
   $("#vinfo").hidden = !info.length;
   pintarAvisosMal();
 
+  // con código, la tarjeta enseña solo el código: el PDF o la imagen se abren en otra app desde el desplegable
   const adj = [];
-  for (const a of t.adjuntos || []) {
+  if (!hay) for (const a of t.adjuntos || []) {
     const paginas = a.tipo === "pdf" ? Math.max(1, a.paginas || 1) : 1;
     for (let p = 0; p < paginas; p++)
       adj.push(`<figure><img loading="lazy" alt="${esc(a.nombre || tr("adjunto"))}" src="${urlAdjunto(t.id, a.f, p)}">` +
@@ -576,10 +583,8 @@ $("#contcopiar").onclick = async () => {
 
 // ---------------------------------------------------------------- avisos desactivados
 
-/** Enseña (o esconde) el aviso de «avisos desactivados» en la tarjeta que se ve, si tiene fecha, y en Ajustes. */
+/** Enseña (o esconde) el aviso de «avisos desactivados» en Ajustes (solo ahí: en cada tarjeta era una pesadez). */
 function pintarAvisosMal() {
-  const t = actual;
-  $("#vavisos").hidden = avisosOk || !t || t.archivada || !(t.evento || t.caduca);
   $("#ajavisosmal").hidden = avisosOk;
 }
 function refrescarAvisos() {
@@ -653,25 +658,35 @@ async function abrirDesdeAviso(id, recargar) {
   abrirVer(id);
 }
 
+/** Aplica al editor un código leído (cámara, foto o PDF): lo que hacía antes la rama «codigo» de alNativo. */
+function aplicarCodigoLeido(m, texto) {
+  if (!ed) return;
+  ed.codigo = ""; ed.bruto = "";
+  if (m.bruto) {   // código binario (billete UIC…): no cabe en el número; se guarda aparte y se dibuja desde ahí
+    ed.bruto = m.bruto; ed.codigo = m.numero || "";
+    $("#enumero").value = "";
+  } else $("#enumero").value = m.numero || "";
+  edNumeroOrig = $("#enumero").value;   // viene del código: no es «otro número»
+  if ((datos.formatos || []).some(f => f[0] === m.formato)) $("#etipo").value = m.formato;
+  vistaPrevia();
+  avisar(texto || tr("codigo_leido"));
+  if (m.reconocido) aplicarReconocido(m.reconocido);
+  else if (edNueva && ed.clase !== "entrada") preguntaRapida();
+}
+
 window.alNativo = m => {
   if (!m) return;
   if (m.tipo === "codigo") {
-    if (!ed) return;
-    ed.codigo = ""; ed.bruto = "";
-    if (m.bruto) {   // código binario (billete UIC…): no cabe en el número; se guarda aparte y se dibuja desde ahí
-      ed.bruto = m.bruto; ed.codigo = m.numero || "";
-      $("#enumero").value = "";
-    } else $("#enumero").value = m.numero || "";
-    edNumeroOrig = $("#enumero").value;   // viene del código: no es «otro número»
-    if ((datos.formatos || []).some(f => f[0] === m.formato)) $("#etipo").value = m.formato;
-    vistaPrevia();
-    avisar(tr("codigo_leido"));
-    if (m.reconocido) aplicarReconocido(m.reconocido);
-    else if (edNueva && ed.clase !== "entrada") preguntaRapida();
+    aplicarCodigoLeido(m);
   } else if (m.tipo === "adjunto") {
     if (!ed || m.tarjeta !== ed.id) return;
     ed.adjuntos.push(m.adjunto);
     pintarAdjuntos();
+    // PDF con código dentro (billete…): se aplica si la tarjeta aún no tiene ninguno (el tipo da igual: una nueva
+    // ya trae «Code 128» puesto)
+    if (m.codigo && !ed.codigo && !ed.bruto && !$("#enumero").value.trim()) {
+      aplicarCodigoLeido(m.codigo, tr("codigo_del_pdf"));
+    } else if (m.adjunto.tipo === "pdf" && !m.codigo) avisar(tr("pdf_sin_codigo"));
   } else if (m.tipo === "aviso") {
     avisar(m.msj);
   } else if (m.tipo === "resumen") {

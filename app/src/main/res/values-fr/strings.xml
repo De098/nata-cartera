@@ -84,6 +84,7 @@
     <string name="msj_sin_codigo">Aucun code trouvé dans cette image</string>
     <string name="err_guardar_copia">Impossible d\'enregistrer la sauvegarde</string>
     <string name="err_adjuntar">Impossible de joindre ce fichier</string>
+    <string name="err_sin_lector">Aucune app installée ne peut ouvrir ce fichier</string>
     <string name="err_leer_imagen">Impossible de lire cette image</string>
     <string name="esc_pon_codigo">Placez le code dans le cadre</string>
     <string name="esc_linterna">Lampe</string>

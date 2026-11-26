@@ -106,6 +106,15 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_ADJUNTO) } catch (_: Exception) { aviso(getString(R.string.err_archivos)) }
         }
 
+        /** «Abrir PDF» / «Ver imagen»: abre ese adjunto de la tarjeta en el lector del móvil (otra app). */
+        @JavascriptInterface
+        fun abrirAdjunto(id: String, f: String) = runOnUiThread {
+            if (Adjuntos.archivo(id, f) == null) { aviso(getString(R.string.err_no_se_lee)); return@runOnUiThread }
+            val i = Intent(Intent.ACTION_VIEW).setDataAndType(AdjuntosProvider.uri(packageName, id, f), Adjuntos.mime(f))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try { startActivity(i) } catch (_: Exception) { aviso(getString(R.string.err_sin_lector)) }
+        }
+
         /** Con un código a la vista: brillo al máximo y pantalla sin apagarse; al cerrarlo, todo como estaba. */
         @JavascriptInterface
         fun pantallaCodigo(si: Boolean) = runOnUiThread { codigoAbierto = si; aplicarPantalla() }
@@ -322,12 +331,7 @@ class MainActivity : Activity() {
 
     /** Manda un mensaje a la página (window.alNativo); si aún no ha cargado, espera. */
     /** Un código leído para la página: el texto, el tipo, los octetos en bruto (base64, si es binario) y lo que reconoce [Billetes]. */
-    private fun mensajeCodigo(texto: String, formato: String, bytes: ByteArray?): JSONObject {
-        val o = JSONObject().put("tipo", "codigo").put("numero", texto).put("formato", formato)
-        if (bytes != null) o.put("bruto", java.util.Base64.getEncoder().encodeToString(bytes))
-        try { Tarjetas.reconocerCodigo(texto, bytes)?.let { o.put("reconocido", it) } } catch (_: Exception) {}
-        return o
-    }
+    private fun mensajeCodigo(texto: String, formato: String, bytes: ByteArray?): JSONObject = Adjuntos.jsonCodigo(texto, formato, bytes)
 
     private fun enviar(o: JSONObject) {
         val js = "window.alNativo && alNativo($o)"
@@ -444,7 +448,14 @@ class MainActivity : Activity() {
                     }
                     PEDIR_ADJUNTO -> {
                         val ficha = Adjuntos.anadir(this, tarjetaAdjunto, uri)
-                        enviar(JSONObject().put("tipo", "adjunto").put("tarjeta", tarjetaAdjunto).put("adjunto", ficha))
+                        val msj = JSONObject().put("tipo", "adjunto").put("tarjeta", tarjetaAdjunto).put("adjunto", ficha)
+                        // un PDF (billete de tren…) suele llevar el código dentro: se busca y se manda con el adjunto
+                        if (ficha.optString("tipo") == "pdf") {
+                            Adjuntos.archivo(tarjetaAdjunto, ficha.optString("f"))?.let { f ->
+                                Adjuntos.buscarCodigo(f)?.let { msj.put("codigo", mensajeCodigo(it.texto, it.tipo, it.bytes)) }
+                            }
+                        }
+                        enviar(msj)
                     }
                     PEDIR_EXPORTAR -> {
                         contentResolver.openOutputStream(uri, "wt")!!.use { Copia.exportar(it) }

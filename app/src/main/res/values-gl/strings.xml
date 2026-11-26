@@ -84,6 +84,7 @@
     <string name="msj_sin_codigo">No se ha encontrado ningún código en esa imagen</string>
     <string name="err_guardar_copia">No se ha podido guardar la copia</string>
     <string name="err_adjuntar">No se ha podido adjuntar ese archivo</string>
+    <string name="err_sin_lector">No hay ninguna app instalada que abra este archivo</string>
     <string name="err_leer_imagen">No se ha podido leer esa imagen</string>
     <string name="esc_pon_codigo">Pon el código dentro del recuadro</string>
     <string name="esc_linterna">Linterna</string>

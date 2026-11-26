@@ -57,6 +57,13 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
             android:theme="@style/Tema" />
 
+        <!-- «Abrir PDF» / «Ver imagen»: el adjunto se abre en otra app, solo para leer y con permiso de un momento -->
+        <provider
+            android:name=".AdjuntosProvider"
+            android:authorities="${applicationId}.adjuntos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <!-- Avisos: los dispara una alarma de la propia app -->
         <receiver android:name=".AvisoReceiver" android:exported="false" />
 

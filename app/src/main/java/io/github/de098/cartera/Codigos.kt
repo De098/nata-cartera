@@ -155,7 +155,7 @@ object Codigos {
         } finally { bmp.recycle() }
     }
 
-    private fun leerBitmap(b: Bitmap): Leido? {
+    fun leerBitmap(b: Bitmap): Leido? {
         val px = IntArray(b.width * b.height)
         b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
         return leer(RGBLuminanceSource(b.width, b.height, px))

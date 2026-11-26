@@ -84,6 +84,7 @@
     <string name="msj_sin_codigo">No code found in that image</string>
     <string name="err_guardar_copia">Couldn\'t save the backup</string>
     <string name="err_adjuntar">Couldn\'t attach that file</string>
+    <string name="err_sin_lector">No app installed can open this file</string>
     <string name="err_leer_imagen">Couldn\'t read that image</string>
     <string name="esc_pon_codigo">Put the code inside the box</string>
     <string name="esc_linterna">Torch</string>

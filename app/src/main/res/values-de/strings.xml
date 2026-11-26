@@ -84,6 +84,7 @@
     <string name="msj_sin_codigo">Im Bild wurde kein Code gefunden</string>
     <string name="err_guardar_copia">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="err_adjuntar">Die Datei konnte nicht angehängt werden</string>
+    <string name="err_sin_lector">Keine installierte App kann diese Datei öffnen</string>
     <string name="err_leer_imagen">Das Bild konnte nicht gelesen werden</string>
     <string name="esc_pon_codigo">Halte den Code in den Rahmen</string>
     <string name="esc_linterna">Taschenlampe</string>

@@ -84,6 +84,7 @@
     <string name="msj_sin_codigo">Nessun codice trovato nell’immagine</string>
     <string name="err_guardar_copia">Impossibile salvare il backup</string>
     <string name="err_adjuntar">Impossibile allegare il file</string>
+    <string name="err_sin_lector">Nessuna app installata può aprire questo file</string>
     <string name="err_leer_imagen">Impossibile leggere l’immagine</string>
     <string name="esc_pon_codigo">Inquadra il codice nel riquadro</string>
     <string name="esc_linterna">Torcia</string>
