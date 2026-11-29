@@ -74,6 +74,35 @@ object Copia {
         return true
     }
 
+    /**
+     * El viaje entero: todos sus billetes (también los archivados, porque «entero» es entero y en el otro móvil se
+     * conservan archivados) con sus adjuntos, y viajes.json solo con ese viaje. Mismo formato que [exportarUna]
+     * (con "una": true, que ya significa «envío suelto»), así el otro móvil lo importa con el mismo flujo.
+     * Devuelve false si el viaje no existe o tiene menos de dos billetes.
+     */
+    @Synchronized
+    fun exportarViaje(vid: String, salida: OutputStream): Boolean {
+        val tarjetas = Tarjetas.todas().filter { it.optString("viaje") == vid }.sortedBy { it.optString("id") }
+        if (tarjetas.size < 2 || !Viajes.existe(vid)) return false
+        ZipOutputStream(salida).use { z ->
+            texto(z, "copia.json", JSONObject().put("app", APP).put("formato", 1).put("una", true)
+                .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
+            texto(z, "viajes.json", Viajes.de(setOf(vid)).toString(1))
+            for (j in tarjetas) {
+                val id = j.optString("id")
+                texto(z, "tarjetas/$id.json", j.toString(1))
+                File(Nucleo.adjuntos, id).listFiles()?.sortedBy { it.name }?.forEach { f ->
+                    if (f.isFile && Nucleo.ADJUNTO.matches(f.name)) {
+                        z.putNextEntry(ZipEntry("adjuntos/$id/${f.name}"))
+                        f.inputStream().use { it.copyTo(z) }
+                        z.closeEntry()
+                    }
+                }
+            }
+        }
+        return true
+    }
+
     /** Importa lo que sea (copia de Cartera o de otra app): el formato se detecta por el contenido, ver [Importar]. */
     fun importar(archivo: File): Resultado = Importar.archivo(archivo)
 

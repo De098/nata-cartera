@@ -108,9 +108,15 @@ class MainActivity : Activity() {
 
         /** «Enviar a otro móvil»: crea el .zip de esa tarjeta y abre el menú de compartir de Android. */
         @JavascriptInterface
-        fun enviarTarjeta(id: String) {
+        fun enviarTarjeta(id: String) = compartir { ProveedorEnvio.crear(this@MainActivity, id) }
+
+        /** «Enviar el viaje»: un solo .zip con todos sus billetes. */
+        @JavascriptInterface
+        fun enviarViaje(id: String) = compartir { ProveedorEnvio.crearViaje(this@MainActivity, id) }
+
+        private fun compartir(crear: () -> java.io.File?) {
             thread(name = "envio") {
-                val f = try { ProveedorEnvio.crear(this@MainActivity, id) } catch (_: Exception) { null }
+                val f = try { crear() } catch (_: Exception) { null }
                 runOnUiThread {
                     if (f == null) { aviso(getString(R.string.err_no_se_lee)); return@runOnUiThread }
                     val u = ProveedorEnvio.uri(packageName, f.name)

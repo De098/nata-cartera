@@ -363,7 +363,7 @@ function viajeHtml(b, hueco) {
     `<div class="viaje-t"><span class="viaje-nombre">${esc(b.v.nombre)}</span><span class="viaje-sub">${esc(tr("viaje_n", b.legs.length) + (rango ? " · " + rango : ""))}</span></div>` +
     `<button type="button" class="txt" data-vop="ver">${esc(tr("viaje_ver"))}</button>` +
     `<button type="button" class="flecha" data-vop="menu" aria-label="${esc(tr("opciones"))}" aria-expanded="${abre}">▾</button></div>` +
-    `<div class="viaje-op"><button type="button" data-vop="renombrar">${esc(tr("viaje_renombrar"))}</button>` +
+    `<div class="viaje-op">${todos.length > 1 ? `<button type="button" data-vop="enviar"><span class="ic">${ICO.enviar}</span>${esc(tr("viaje_enviar"))}</button>` : ""}<button type="button" data-vop="renombrar">${esc(tr("viaje_renombrar"))}</button>` +
     `<button type="button" data-vop="archivar">${esc(hayActivos ? tr("viaje_archivar") : tr("viaje_restaurar"))}</button>` +
     `<button type="button" data-vop="deshacer" class="peligro">${esc(tr("viaje_deshacer"))}</button></div>` +
     b.legs.map(t => filaHtml(t, false)).join("") + `</div>`;
@@ -374,6 +374,7 @@ async function accionViaje(op, id) {
     if (op === "menu") { viajeAbierto = viajeAbierto === id ? null : id; pintarLista(); }
     else if (op === "ver") abrirViaje(id);
     else if (op === "renombrar") abrirNombreViaje(id);
+    else if (op === "enviar") { if (puente) puente.enviarViaje(id); else avisar(tr("solo_app")); }
     else if (op === "archivar") {
       const hay = tramosDe(id).some(t => !t.archivada);
       await api(hay ? "/cartera/viaje-archivar" : "/cartera/viaje-restaurar", "POST", id);
@@ -395,8 +396,13 @@ function abrirViaje(id) {
   $("#viajelista").innerHTML = tramosDe(id).map(t =>
     `<button type="button" class="vtramo${actual && actual.id === t.id ? " actual" : ""}" data-id="${esc(t.id)}">${esc(t.nombre)}` +
     `<small>${esc((t.evento ? textoEvento(t) : "") + (t.archivada ? (t.evento ? " · " : "") + tr("viaje_arch") : ""))}</small></button>`).join("");
+  viajeVerId = id;
+  $("#viajeenviar").hidden = tramosDe(id).length < 2;
+  $("#viajeenviar").innerHTML = `<span class="ic">${ICO.enviar}</span>${esc(tr("viaje_enviar"))}`;
   $("#viajedlg").hidden = false;
 }
+let viajeVerId = null;
+$("#viajeenviar").onclick = () => { if (puente) puente.enviarViaje(viajeVerId); else avisar(tr("solo_app")); };
 $("#viajelista").addEventListener("click", e => {
   const b = e.target.closest("button[data-id]");
   if (!b) return;

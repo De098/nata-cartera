@@ -25,9 +25,9 @@ class ProveedorEnvio : ContentProvider() {
         fun uri(paquete: String, nombre: String): Uri = Uri.Builder().scheme("content").authority("$paquete.envio").appendPath(nombre).build()
 
         /** Nombre de archivo legible a partir del de la tarjeta: sin barras ni caracteres raros. */
-        fun nombreSeguro(nombre: String): String {
+        fun nombreSeguro(nombre: String, vacio: String = "tarjeta"): String {
             val s = nombre.replace(Regex("[^\\p{L}\\p{N} _.-]"), "").trim().trim('.').take(40).trim()
-            return (if (s.isEmpty()) "tarjeta" else s) + ".cartera.zip"
+            return (if (s.isEmpty()) vacio else s) + ".cartera.zip"
         }
 
         /** Crea el .zip de esa tarjeta (borrando los envíos viejos) y devuelve su archivo, o null si no existe. */
@@ -38,6 +38,19 @@ class ProveedorEnvio : ContentProvider() {
             dir.listFiles()?.forEach { it.delete() }
             val f = File(dir, nombreSeguro(t.optString("nombre")))
             f.outputStream().use { if (!Copia.exportarUna(id, it)) return null }
+            return f
+        }
+
+        /** Crea el .zip del viaje entero (nombre del archivo: el del viaje) o devuelve null si no existe o no tiene varios billetes. */
+        fun crearViaje(c: Context, vid: String): File? {
+            Nucleo.iniciar(c)
+            val a = Viajes.de(setOf(vid))
+            if (a.length() == 0) return null
+            val dir = carpeta(c)
+            dir.listFiles()?.forEach { it.delete() }
+            val f = File(dir, nombreSeguro(a.getJSONObject(0).optString("nombre"), "viaje"))
+            val ok = f.outputStream().use { Copia.exportarViaje(vid, it) }
+            if (!ok) { f.delete(); return null }
             return f
         }
     }

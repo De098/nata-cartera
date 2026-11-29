@@ -236,6 +236,9 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 .viaje.abierto .viaje-op { display: block; }
 .viaje-op button { display: block; width: 100%; text-align: left; margin-bottom: 6px; min-height: 46px; }
 .viaje-op button:last-child { margin-bottom: 0; }
+.viaje-op .ic, #viajeenviar .ic { display: inline-flex; vertical-align: middle; width: 34px; justify-content: center; margin-right: 6px; }
+#viajeenviar { display: flex; align-items: center; justify-content: center; }
+#viajeenviar[hidden] { display: none; }
 .vviaje { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
 .vviaje .icono { width: 48px; font-size: 1.8rem; line-height: 1; }
 .vviaje-ver { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; text-align: center; }
@@ -476,7 +479,7 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
   <div class="dlg-caja">
     <p id="viajetit"></p>
     <div id="viajelista" class="movlista"></div>
-    <div class="dlg-bots uno"><button id="viajecerrar" class="primario" data-t="cerrar">Cerrar</button></div>
+    <div class="dlg-bots uno"><button id="viajeenviar" type="button" hidden></button><button id="viajecerrar" class="primario" data-t="cerrar">Cerrar</button></div>
   </div>
 </div>
 <div id="vnomdlg" class="dlg" hidden>
