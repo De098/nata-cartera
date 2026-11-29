@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Cardholder</string>
+    <string name="nombre">Nata Wallet</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Nata Wallet</string>
     <string name="w_nombre_favoritas">Pinned</string>
     <string name="w_desc_favoritas">Your pinned cards: tap one to open its code</string>
     <string name="w_titulo">📌 Pinned</string>

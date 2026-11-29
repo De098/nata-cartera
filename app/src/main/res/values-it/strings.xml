@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Portatessere</string>
+    <string name="nombre">Nata Portatessere</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Portatessere</string>
     <string name="w_nombre_favoritas">Fissate</string>
     <string name="w_desc_favoritas">Le tessere fissate: toccane una per aprirne il codice</string>
     <string name="w_titulo">📌 Fissate</string>

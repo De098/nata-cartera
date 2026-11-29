@@ -1,14 +1,14 @@
-# Cartera
+# Nata Cartera
 
 Tarjetas de socio y fidelización, entradas y billetes con su código, que funcionan **enteros en el móvil**: sin cuenta,
 sin servidor y sin permiso de internet. Android 10 o superior. Licencia GPL-3.0. Hermana de
-[Recordatorios](https://github.com/De098/recordatorios).
+[Recordatorios](https://github.com/De098/nata-recordatorios).
 
-[![Descargar APK](https://img.shields.io/github/v/release/De098/cartera?label=Descargar%20APK&logo=android&style=for-the-badge)](https://github.com/De098/cartera/releases/latest)
-[![Obtainium](https://img.shields.io/badge/Obtainium-actualizaciones%20autom%C3%A1ticas-5a4fcf?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/De098/cartera)
+[![Descargar APK](https://img.shields.io/github/v/release/De098/nata-cartera?label=Descargar%20APK&logo=android&style=for-the-badge)](https://github.com/De098/nata-cartera/releases/latest)
+[![Obtainium](https://img.shields.io/badge/Obtainium-actualizaciones%20autom%C3%A1ticas-5a4fcf?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/De098/nata-cartera)
 
 Descarga el `.apk` de la última versión (en **Assets**) y ábrelo en el móvil. Con [Obtainium](https://github.com/ImranR98/Obtainium)
-se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade `https://github.com/De098/cartera`.
+se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade `https://github.com/De098/nata-cartera`.
 
 - **Tarjetas con código**: nombre, número, tipo de código (QR, EAN-13, EAN-8, UPC-A, Code 128, Code 39, Aztec, PDF417,
   Data Matrix y algunos más), color, nota y chincheta para fijar. Lista con buscador: las fijadas (📌) arriba y luego las usadas hace menos.

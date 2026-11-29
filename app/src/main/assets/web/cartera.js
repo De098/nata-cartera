@@ -160,6 +160,7 @@ const ICO = (() => {
     casa: svg48(`<path d="M11,22 V39 a3,3 0 0 0 3,3 H34 a3,3 0 0 0 3,-3 V22" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><path d="M6,24 L24,8 L42,24" fill="none" stroke="${G}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="29" width="8" height="13" rx="1.5" fill="${AC}"/><path d="M15,25.5 L24,17.5 L33,25.5" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
     archivar: svg48(`<rect x="10" y="18" width="28" height="23" rx="4" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="6" y="9" width="36" height="10" rx="3" fill="${C}" stroke="${G}" stroke-width="3.2"/><line x1="20" y1="26" x2="28" y2="26" stroke="${AC}" stroke-width="3.4" stroke-linecap="round"/>` + l(15, 33, 33, C, 2.6)),
     borrar: svg48(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>` + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
+    lupa: svg48(`<line x1="29" y1="29" x2="39" y2="39" stroke="${G}" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="${C}" stroke-width="2.8" stroke-linecap="round"/>`),
     rueda: svg48(`<path d="${d} Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="none" stroke="${C}" stroke-width="3.2"/>`),
   };
 })();
@@ -611,6 +612,23 @@ for (const s of ["#ajhora", "#ajprevio"]) $(s).addEventListener("change", guarda
 $("#ajcad").addEventListener("change", guardarAjustes);
 $("#bajustes").innerHTML = ICO.rueda;   // rueda SVG (conserva el aria-label)
 $("#bajustes").onclick = abrirAjustes;
+// lupa: abre/cierra el buscador; tocar fuera lo cierra si está vacío (29-nov, D, como en Recordatorios)
+function cerrarBuscar() {
+  const b = $("#buscar");
+  b.hidden = true; $("#blupa").classList.remove("abierta");
+  if (b.value) { b.value = ""; pintarLista(); }
+  b.blur();
+}
+$("#blupa").innerHTML = ICO.lupa;
+$("#blupa").onclick = () => {
+  if ($("#buscar").hidden) { $("#buscar").hidden = false; $("#blupa").classList.add("abierta"); $("#buscar").focus(); }
+  else cerrarBuscar();
+};
+document.addEventListener("click", ev => {
+  if ($("#buscar").hidden || $("#buscar").value.trim()) return;
+  if (ev.target.closest("#buscar, #blupa")) return;
+  cerrarBuscar();
+});
 $("#ajvolver").onclick = cerrarAjustes;
 $("#ajexportar").onclick = () => { if (puente) puente.exportar(); else avisar(tr("solo_app")); };
 $("#ajotras").onclick = () => { if (puente) puente.importarOtras(); else avisar(tr("solo_app")); };
@@ -675,6 +693,7 @@ window.atras = () => {
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
   if (!$("#ver").hidden) { cerrarVer(); return true; }
+  if (!$("#buscar").hidden) { cerrarBuscar(); return true; }
   return false;
 };
 

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Porte-cartes</string>
+    <string name="nombre">Nata Porte-cartes</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Porte-cartes</string>
     <string name="w_nombre_favoritas">Épinglées</string>
     <string name="w_desc_favoritas">Vos cartes épinglées : touchez-en une pour ouvrir son code</string>
     <string name="w_titulo">📌 Épinglées</string>

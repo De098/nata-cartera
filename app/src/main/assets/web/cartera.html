@@ -87,6 +87,11 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 .opciones .ic { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; margin-right: 6px; }
 .ic-svg { width: 27px; height: 27px; display: block; }
 #bajustes .ic-svg { width: 30px; height: 30px; margin: 0 auto; }
+/* 29-nov (D): buscador escondido tras la lupa, como en Recordatorios, y algo más bajo */
+#blupa .ic-svg { width: 28px; height: 28px; margin: 0 auto; }
+#blupa.abierta { border-color: var(--acento); background: var(--sel); }
+input#buscar { min-height: 42px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 2px; }
+input#buscar[hidden] { display: none; }
 .opciones hr { border: 0; border-top: 2px solid var(--borde); opacity: .35; margin: 8px 0; }
 .banda { flex: none; width: 12px; }
 .cuerpo { flex: 1; min-width: 0; padding: 10px 12px; }
@@ -171,6 +176,9 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 .estrecho .barra > span[style] { width: 40px !important; }
 .estrecho button { padding: 0 10px; }
 .estrecho button.txt { padding: 0 4px; font-size: 1rem; }
+/* flecha de atrás común de las apps Nata (mismo dibujo que en Recordatorios) */
+.flecha-atras::before { content: ""; display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.3em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M37,24 H12 M23,13 L12,24 L23,35' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M37,24 H12 M23,13 L12,24 L23,35' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.flecha-atras:empty::before { margin-right: 0; width: 1.3em; height: 1.3em; }
 .estrecho button.icono { padding: 0; }
 .estrecho .dos, .estrecho .botones2, .estrecho .dlg-bots { grid-template-columns: 1fr; }
 .estrecho .numero { font-size: 1.6rem; }
@@ -198,9 +206,10 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
   <header class="cab">
     <img class="logo" src="/cartera/logo.svg" alt="">
     <h1 data-t="app">Cartera</h1>
+    <button id="blupa" class="icono" data-t-aria="buscar" aria-label="Buscar"></button>
     <button id="bajustes" class="icono" data-t-aria="ajustes" aria-label="Ajustes">⚙</button>
   </header>
-  <input id="buscar" type="search" data-t-placeholder="buscar_ph" placeholder="Buscar por nombre, número o nota" autocomplete="off">
+  <input id="buscar" hidden type="search" data-t-placeholder="buscar_ph" placeholder="Buscar por nombre, número o nota" autocomplete="off">
   <nav class="seg" id="seg">
     <button data-t="s_todo" data-s="todo" class="on">Todo</button>
     <button data-t="s_tarjetas" data-s="tarjeta">Tarjetas</button>
@@ -216,7 +225,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 <section id="ver" class="capa" hidden>
   <div class="capa-in">
     <div class="barra">
-      <button id="vvolver" class="txt" data-t="volver">‹ Volver</button>
+      <button id="vvolver" class="txt flecha-atras" data-t="volver">Volver</button>
       <span class="grande"></span>
     </div>
     <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p></div>
@@ -235,7 +244,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 <section id="editar" class="capa" hidden>
   <div class="capa-in">
     <div class="barra">
-      <button id="ecancelar" class="txt" data-t="cancelar_atras">‹ Cancelar</button>
+      <button id="ecancelar" class="txt flecha-atras" data-t="cancelar_atras">Cancelar</button>
       <h2 id="etitulo" data-t="nueva_tarjeta">Nueva tarjeta</h2>
       <button id="eguardar" class="primario" data-t="guardar">Guardar</button>
     </div>
@@ -321,7 +330,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 <section id="ajustes" class="capa" hidden>
   <div class="capa-in">
     <div class="barra">
-      <button id="ajvolver" class="txt" data-t="volver">‹ Volver</button>
+      <button id="ajvolver" class="txt flecha-atras" data-t="volver">Volver</button>
       <h2 data-t="ajustes">Ajustes</h2>
       <span style="width:80px"></span>
     </div>
