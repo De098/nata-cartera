@@ -7,7 +7,7 @@ import java.util.zip.Inflater
 /**
  * Reconoce lo que lleva el código de un billete para rellenar solos el nombre, el día y la hora:
  *  - tarjetas de embarque IATA BCBP (texto que empieza por «M1»…): vuelo, origen, destino y día (sin año ni hora);
- *  - billetes de tren UIC 918.3 (Aztec binario «#UT»): registros U_HEAD (fecha de emisión) y U_TLAY (texto con fecha, hora y estaciones). El registro U_FLEX (FCB) no se descodifica todavía.
+ *  - billetes de tren UIC 918.3 (Aztec binario «#UT»): registros U_HEAD (fecha de emisión), U_FLEX (FCB, ver [Fcb]: salida, origen y destino, tren, coche y plaza) y, si no hay FCB, U_TLAY (texto con fecha, hora y estaciones).
  * Si no lo reconoce devuelve null y no hace nada. No comprueba firmas ni guarda datos personales (el nombre del
  * pasajero no se usa nunca).
  */
@@ -161,7 +161,60 @@ object Billetes {
             if (s.length >= 36 && s.substring(24, 36).all { it.isDigit() })
                 emision = try { LocalDate.of(s.substring(28, 32).toInt(), s.substring(26, 28).toInt(), s.substring(24, 26).toInt()) } catch (_: Exception) { null }
         }
+        // primero U_FLEX (datos estructurados); si falla o no trae lo necesario se sigue con el texto de U_TLAY
+        regs.firstOrNull { it.id == "U_FLEX" }?.let { f -> flex(f)?.let { return it } }
         regs.firstOrNull { it.id == "U_TLAY" }?.let { t -> capa(t, emision ?: hoy)?.let { return it } }
+        return null
+    }
+
+    // ---------------------------------------------------------------- U_FLEX (FCB)
+
+    @Suppress("UNCHECKED_CAST")
+    private fun mapa(x: Any?): Map<String, Any?>? = x as? Map<String, Any?>
+
+    private fun texto(m: Map<String, Any?>, num: String, ia5: String): String? =
+        ((m[num] as? Long)?.toString() ?: (m[ia5] as? String))?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** U_FLEX: el FCB de la UIC. Cualquier fallo de descodificación devuelve null y se sigue con U_TLAY. */
+    private fun flex(r: Registro): Datos? {
+        val versiones = if (r.version == 1) listOf(1, 3) else listOf(3, 1)
+        for (v in versiones) {
+            try { flexVersion(Fcb.descodificar(r.datos, v))?.let { return it } } catch (_: Throwable) { }
+        }
+        return null
+    }
+
+    private fun flexVersion(d: Map<String, Any?>): Datos? {
+        val emi = mapa(d["issuingDetail"]) ?: return null
+        val anio = (emi["issuingYear"] as? Long)?.toInt() ?: return null
+        val dia = (emi["issuingDay"] as? Long)?.toInt() ?: return null
+        val emision = LocalDate.ofYearDay(anio, dia)
+        for (doc in (d["transportDocument"] as? List<*>) ?: return null) {
+            val t = mapa(mapa(doc)?.get("ticket")) ?: continue
+            val res = mapa(t["reservation"])
+            val abierto = mapa(t["openTicket"])
+            val r = res ?: abierto ?: continue
+            val dias = ((if (res != null) res["departureDate"] else r["validFromDay"]) as? Long)?.toInt() ?: continue
+            val minutos = ((if (res != null) res["departureTime"] else r["validFromTime"]) as? Long)?.toInt()
+            val fecha = emision.plusDays(dias.toLong())
+            val hora = minutos?.takeIf { it in 0..1439 }?.let { LocalTime.of(it / 60, it % 60) }
+            val de = (r["fromStationNameUTF8"] as? String)?.trim()?.takeIf { it.isNotEmpty() } ?: texto(r, "fromStationNum", "fromStationIA5")
+            val a = (r["toStationNameUTF8"] as? String)?.trim()?.takeIf { it.isNotEmpty() } ?: texto(r, "toStationNum", "toStationIA5")
+            val ruta = if (de != null && a != null) "$de → $a" else null
+            val tren = if (res != null) texto(res, "trainNum", "trainIA5") else null
+            val plazas = mapa(res?.get("places"))
+            val coche = plazas?.get("coach") as? String
+            val plaza = (plazas?.get("placeString") as? String)
+                ?: ((plazas?.get("placeIA5") as? List<*>)?.firstOrNull() as? String)
+                ?: ((plazas?.get("placeNum") as? List<*>)?.firstOrNull() as? Long)?.toString()
+            val nombre = if (ruta != null) Nucleo.s(R.string.billete_tren, ruta) else Nucleo.s(R.string.billete_tren_sin_ruta)
+            var resumen = if (ruta != null) Nucleo.s(R.string.billete_tren_resumen, ruta, fechaTexto(fecha, hora))
+                          else Nucleo.s(R.string.billete_tren_resumen_sin_ruta, fechaTexto(fecha, hora))
+            if (tren != null) resumen += Nucleo.s(R.string.billete_fcb_tren, tren)
+            if (!coche.isNullOrBlank()) resumen += Nucleo.s(R.string.billete_fcb_coche, coche.trim())
+            if (!plaza.isNullOrBlank()) resumen += Nucleo.s(R.string.billete_fcb_plaza, plaza.trim())
+            return Datos("tren", nombre.take(80), fecha, hora, resumen, texto(r, "referenceNum", "referenceIA5"))
+        }
         return null
     }
 

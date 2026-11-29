@@ -20,10 +20,10 @@ se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade
   día antes (configurable). Cuando pasa el evento se archivan solos (restaurables y borrables).
 - **Billetes que se rellenan solos**: al escanear (o leer de una foto) una tarjeta de embarque IATA (BCBP) saca el vuelo,
   el origen, el destino y el día (el código no lleva año ni hora: se elige el año que deja la fecha más próxima; el nombre
-  del pasajero no se usa), y de un billete de tren UIC 918.3 (Aztec «#UT») la fecha y hora y las estaciones que traiga su
-  capa de texto (U_TLAY, con la fecha de emisión de U_HEAD). Rellena el formulario sin guardar y avisa arriba de lo que ha
+  del pasajero no se usa), y de un billete de tren UIC 918.3 (Aztec «#UT») la fecha y hora, las estaciones, el tren, el coche y la
+  plaza que traiga su registro U_FLEX (FCB de la UIC) o, si no hay, su capa de texto (U_TLAY, con la fecha de emisión de U_HEAD). Rellena el formulario sin guardar y avisa arriba de lo que ha
   sacado. Si el código no lleva fecha (p. ej. los Code 128 de 13 cifras de Renfe), pregunta «¿Es una entrada o un billete?»
-  y pide enseguida el día y la hora. El registro U_FLEX (FCB) de los billetes UIC aún no se descodifica.
+  y pide enseguida el día y la hora.
 - **Ver contenido del código**: en la tarjeta, muestra lo que lleva el código (en hexadecimal con vista previa si es
   binario) con un botón «Copiar»; los octetos del escaneo se guardan en la tarjeta (campo `bruto`, base64) y «Reconocer
   fecha» vuelve a pasar el analizador sobre una tarjeta ya guardada.

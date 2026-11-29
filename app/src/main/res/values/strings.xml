@@ -70,6 +70,9 @@
     <string name="billete_renfe_resumen">Renfe train %1$s, coach %2$s, seat %3$s, locator %4$s, %5$s (the code doesn\'t include the time)</string>
     <string name="billete_renfe_resumen_hora">Renfe train %1$s, coach %2$s, seat %3$s, locator %4$s, %5$s</string>
     <string name="billete_a_las"> at %1$s</string>
+    <string name="billete_fcb_tren">, train %1$s</string>
+    <string name="billete_fcb_coche">, coach %1$s</string>
+    <string name="billete_fcb_plaza">, seat %1$s</string>
     <string name="err_pon_nombre">Add a name</string>
     <string name="err_pon_dia">Add the event date</string>
     <string name="err_fecha_cad">The expiry date isn\'t valid</string>

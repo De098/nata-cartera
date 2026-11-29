@@ -717,9 +717,15 @@ $("#phora").addEventListener("input", () => { $("#ehora").value = $("#phora").va
 
 let textoCopiable = "";
 /** El contenido del código en bruto: el texto y, si es binario, en hexadecimal con una vista previa. */
-function abrirContenido(t) {
+async function abrirContenido(t) {
   const c = contenido(t);
   let txt;
+  // lo que reconoce la app del código (fecha, hora, estaciones, tren, coche, asiento), si lo reconoce
+  let reco = "";
+  try {
+    const r = await api("/cartera/reconocer", "POST", t.id);
+    if (r && r !== "no") reco = tr("codigo_leido") + ": " + JSON.parse(r).resumen + "\n\n";
+  } catch (e) {}
   if (t.bruto) {
     let b = "";
     try { b = atob(t.bruto); } catch (e) {}
@@ -731,6 +737,7 @@ function abrirContenido(t) {
     }
     txt = tr("binario", b.length, t.tipo, filas.join("\n"), t.bruto);
   } else txt = tr("texto", c.length, t.tipo, c);
+  txt = reco + txt;
   textoCopiable = txt;
   $("#conttxt").textContent = textoCopiable;
   $("#cont").hidden = false;

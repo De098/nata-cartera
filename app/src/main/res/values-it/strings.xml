@@ -70,6 +70,9 @@
     <string name="billete_renfe_resumen">treno Renfe %1$s, carrozza %2$s, posto %3$s, localizzatore %4$s, %5$s (il codice non include l\'ora)</string>
     <string name="billete_renfe_resumen_hora">treno Renfe %1$s, carrozza %2$s, posto %3$s, localizzatore %4$s, %5$s</string>
     <string name="billete_a_las">" alle %1$s"</string>
+    <string name="billete_fcb_tren">, treno %1$s</string>
+    <string name="billete_fcb_coche">, carrozza %1$s</string>
+    <string name="billete_fcb_plaza">, posto %1$s</string>
     <string name="err_pon_nombre">Inserisci un nome</string>
     <string name="err_pon_dia">Inserisci la data dell’evento</string>
     <string name="err_fecha_cad">La data di scadenza non è valida</string>
