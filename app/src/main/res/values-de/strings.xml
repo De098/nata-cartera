@@ -142,4 +142,8 @@
         <item>Nov.</item>
         <item>Dez.</item>
     </string-array>
+    <string name="err_saldo">Dieses Guthaben ist ungültig</string>
+    <string name="tarjeta_anadida">Karte „%1$s“ hinzugefügt</string>
+    <string name="enviar_titulo">Karte senden</string>
+    <string name="err_compartir">Teilen nicht möglich</string>
 </resources>

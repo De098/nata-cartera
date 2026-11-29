@@ -47,6 +47,22 @@
                 <data android:mimeType="application/vnd.apple.pkpass" />
                 <data android:mimeType="application/vnd.apple.pkpasses" />
             </intent-filter>
+            <!-- tarjetas enviadas desde otro móvil (.cartera.zip): abrir o compartir un .zip; Importar.archivo mira el contenido y rechaza lo que no sea de Cartera/Catima/pases -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <!-- algunas apps (descargas, correo) entregan el .zip como «octet-stream»; solo al ABRIR, no al compartir, para no salir en el menú de todo -->
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
         </activity>
 
         <!-- escáner con la cámara (Camera2 + ZXing) -->
@@ -61,6 +77,13 @@
         <provider
             android:name=".AdjuntosProvider"
             android:authorities="${applicationId}.adjuntos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- «Enviar a otro móvil»: sirve solo los .zip de cacheDir/envio, para leer y con permiso de un momento -->
+        <provider
+            android:name=".ProveedorEnvio"
+            android:authorities="${applicationId}.envio"
             android:exported="false"
             android:grantUriPermissions="true" />
 

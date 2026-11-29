@@ -150,4 +150,8 @@
         <item>nov</item>
         <item>dic</item>
     </string-array>
+    <string name="err_saldo">Questo saldo non è valido</string>
+    <string name="tarjeta_anadida">Carta «%1$s» aggiunta</string>
+    <string name="enviar_titulo">Invia la carta</string>
+    <string name="err_compartir">Impossibile condividere</string>
 </resources>

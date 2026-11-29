@@ -142,4 +142,8 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="err_saldo">That balance isn\'t valid</string>
+    <string name="tarjeta_anadida">Card “%1$s” added</string>
+    <string name="enviar_titulo">Send card</string>
+    <string name="err_compartir">Can\'t share it</string>
 </resources>

@@ -150,4 +150,8 @@
         <item>nov.</item>
         <item>déc.</item>
     </string-array>
+    <string name="err_saldo">Ce solde n’est pas valide</string>
+    <string name="tarjeta_anadida">Carte « %1$s » ajoutée</string>
+    <string name="enviar_titulo">Envoyer la carte</string>
+    <string name="err_compartir">Impossible de partager</string>
 </resources>

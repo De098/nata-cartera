@@ -230,7 +230,7 @@ input#buscar[hidden] { display: none; }
       <button id="vvolver" class="txt flecha-atras" data-t="volver">Volver</button>
       <span class="grande"></span>
     </div>
-    <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p></div>
+    <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p><p id="vsaldo" hidden style="font-size:.9rem;font-weight:700;margin-top:2px"></p></div>
     <div id="vcodigo" class="codigo"><img id="vimg" data-t-alt="cod_alt" alt="Código"><p id="verr" hidden></p></div>
     <p id="vnum" class="numero"></p>
     <div id="vinfo" class="info" hidden></div>
@@ -271,6 +271,14 @@ input#buscar[hidden] { display: none; }
     <div class="campo">
       <label for="enombre" data-t="nombre">Nombre</label>
       <input id="enombre" type="text" maxlength="80" data-t-placeholder="nombre_ph" placeholder="Supermercado, biblioteca, concierto…" autocomplete="off">
+    </div>
+    <div class="campo" id="esaldo">
+      <label for="esaldov" data-t="saldo">Saldo</label>
+      <input id="esaldov" type="text" inputmode="decimal" autocomplete="off" data-t-placeholder="saldo_ph" placeholder="Sin saldo">
+      <div class="seg" id="esaldouni">
+        <button type="button" data-u="moneda" data-t="s_dinero">Dinero</button>
+        <button type="button" data-u="puntos" data-t="s_puntos">Puntos</button>
+      </div>
     </div>
     <div class="campo">
       <span class="rotulo" data-t="codigo">Código</span>
@@ -372,6 +380,22 @@ input#buscar[hidden] { display: none; }
   <div class="dlg-caja">
     <p id="dlgtxt"></p>
     <div class="dlg-bots" id="dlgbots"><button id="dlgno" data-t="cancelar">Cancelar</button><button id="dlgsi" class="primario peligro" data-t="borrar">Borrar</button></div>
+  </div>
+</div>
+<div id="saldodlg" class="dlg" hidden>
+  <div class="dlg-caja">
+    <p id="saldotit"></p>
+    <div class="seg" id="saldouni" hidden>
+      <button type="button" data-u="moneda" data-t="s_dinero">Dinero</button>
+      <button type="button" data-u="puntos" data-t="s_puntos">Puntos</button>
+    </div>
+    <label for="saldoimp" class="suave" data-t="importe" style="font-weight:600">Importe</label>
+    <input id="saldoimp" type="text" inputmode="decimal" autocomplete="off">
+    <div class="dlg-bots" style="margin-top:14px">
+      <button id="saldorestar" data-t="restar">Restar</button>
+      <button id="saldoponer" class="primario" data-t="poner">Poner</button>
+    </div>
+    <div class="dlg-bots uno" style="margin-top:10px"><button id="saldocancelar" data-t="cancelar">Cancelar</button></div>
   </div>
 </div>
 <div id="cont" class="dlg" hidden>

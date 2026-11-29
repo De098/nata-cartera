@@ -48,6 +48,28 @@ object Copia {
         }
     }
 
+    /**
+     * Una sola tarjeta (con sus adjuntos) en un .zip del mismo formato que la copia, pero sin ajustes.json y con
+     * "una": true en copia.json. Sirve para enviarla a otro móvil.
+     */
+    @Synchronized
+    fun exportarUna(id: String, salida: OutputStream): Boolean {
+        val j = Tarjetas.leer(id) ?: return false
+        ZipOutputStream(salida).use { z ->
+            texto(z, "copia.json", JSONObject().put("app", APP).put("formato", 1).put("una", true)
+                .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
+            texto(z, "tarjetas/$id.json", j.toString(1))
+            File(Nucleo.adjuntos, id).listFiles()?.sortedBy { it.name }?.forEach { f ->
+                if (f.isFile && Nucleo.ADJUNTO.matches(f.name)) {
+                    z.putNextEntry(ZipEntry("adjuntos/$id/${f.name}"))
+                    f.inputStream().use { it.copyTo(z) }
+                    z.closeEntry()
+                }
+            }
+        }
+        return true
+    }
+
     /** Importa lo que sea (copia de Cartera o de otra app): el formato se detecta por el contenido, ver [Importar]. */
     fun importar(archivo: File): Resultado = Importar.archivo(archivo)
 
@@ -61,6 +83,7 @@ object Copia {
         if (cab.optInt("formato") > 1) return Resultado(Nucleo.s(R.string.err_copia_nueva))
 
         var tarjetas = 0
+        var nombreUna = ""
         var conFechas = false
         // primero los adjuntos (las tarjetas los comprueban al guardarse)
         for (e in z.entries()) {
@@ -78,9 +101,13 @@ object Copia {
                 val id = Tarjetas.guardar(j)
                 Tarjetas.completarImportada(id, j)
                 tarjetas++
+                nombreUna = j.optString("nombre")
                 if (j.optString("caduca").isNotEmpty() || j.optString("evento").isNotEmpty()) conFechas = true
             } catch (_: Exception) { /* una tarjeta mala no estropea el resto */ }
         }
+        // una tarjeta enviada desde otro móvil: mensaje propio (no se tocan los ajustes, esta copia no los lleva)
+        if (tarjetas == 1 && cab.optBoolean("una"))
+            return Resultado(Nucleo.s(R.string.tarjeta_anadida, nombreUna), conFechas = conFechas)
         return Resultado(if (tarjetas == 0) Nucleo.s(R.string.copia_vacia) else Nucleo.n(R.plurals.copia_recuperadas, tarjetas), conFechas = conFechas)
     }
 }

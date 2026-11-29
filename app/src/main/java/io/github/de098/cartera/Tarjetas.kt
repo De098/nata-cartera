@@ -108,6 +108,21 @@ object Tarjetas {
             j.remove("evento"); j.remove("eventoHora"); j.remove("previo")
         }
 
+        // saldo a mano (solo tarjetas): número >= 0; vacío = sin saldo; «saldoUnidad»: moneda o puntos
+        if (clase == "entrada") { j.remove("saldo"); j.remove("saldoUnidad") }
+        else if (e.has("saldo")) {
+            val bruto = e.opt("saldo")
+            val txt = if (bruto == null || bruto == JSONObject.NULL) "" else bruto.toString().trim().replace(',', '.')
+            if (txt.isEmpty()) { j.remove("saldo"); j.remove("saldoUnidad") }
+            else {
+                val v = txt.toDoubleOrNull()
+                if (v == null || v.isNaN() || v.isInfinite() || v < 0 || v > 1e12) throw ErrorUsuario(Nucleo.s(R.string.err_saldo))
+                j.put("saldo", Math.round(v * 100) / 100.0)
+                val u = e.optString("saldoUnidad", j.optString("saldoUnidad"))
+                j.put("saldoUnidad", if (u == "puntos") "puntos" else "moneda")
+            }
+        }
+
         val caduca = e.optString("caduca", j.optString("caduca"))
         if (caduca.isNotEmpty() && !fechaValida(caduca)) throw ErrorUsuario(Nucleo.s(R.string.err_fecha_cad))
         j.put("caduca", caduca)
@@ -213,6 +228,11 @@ object Tarjetas {
         }
     }
 
+    /** Código de la moneda según la región del móvil (EUR, USD…); EUR si no se puede saber. */
+    fun monedaDelMovil(): String = try {
+        java.util.Currency.getInstance(java.util.Locale.getDefault()).currencyCode
+    } catch (_: Exception) { "EUR" }
+
     /** Lo que pide la página al abrirse: tarjetas ordenadas (favoritas, luego las usadas hace menos), formatos y ajustes. */
     fun datosJson(): String {
         archivarVencidas()
@@ -237,6 +257,7 @@ object Tarjetas {
             .put("tarjetas", a)
             .put("formatos", JSONArray(Nucleo.FORMATOS.map { JSONArray().put(it.first).put(it.second) }))
             .put("ajustes", Nucleo.ajustes())
+            .put("moneda", monedaDelMovil())
             .toString()
     }
 

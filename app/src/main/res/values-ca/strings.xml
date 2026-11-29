@@ -150,4 +150,8 @@
         <item>nov.</item>
         <item>des.</item>
     </string-array>
+    <string name="err_saldo">Aquest saldo no és vàlid</string>
+    <string name="tarjeta_anadida">Targeta «%1$s» afegida</string>
+    <string name="enviar_titulo">Envia la targeta</string>
+    <string name="err_compartir">No es pot compartir</string>
 </resources>

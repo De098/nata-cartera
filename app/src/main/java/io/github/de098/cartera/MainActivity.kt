@@ -106,6 +106,22 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_ADJUNTO) } catch (_: Exception) { aviso(getString(R.string.err_archivos)) }
         }
 
+        /** «Enviar a otro móvil»: crea el .zip de esa tarjeta y abre el menú de compartir de Android. */
+        @JavascriptInterface
+        fun enviarTarjeta(id: String) {
+            thread(name = "envio") {
+                val f = try { ProveedorEnvio.crear(this@MainActivity, id) } catch (_: Exception) { null }
+                runOnUiThread {
+                    if (f == null) { aviso(getString(R.string.err_no_se_lee)); return@runOnUiThread }
+                    val u = ProveedorEnvio.uri(packageName, f.name)
+                    val i = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    try { startActivity(Intent.createChooser(i, getString(R.string.enviar_titulo)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+                    catch (_: Exception) { aviso(getString(R.string.err_compartir)) }
+                }
+            }
+        }
+
         /** «Abrir PDF» / «Ver imagen»: abre ese adjunto de la tarjeta en el lector del móvil (otra app). */
         @JavascriptInterface
         fun abrirAdjunto(id: String, f: String) = runOnUiThread {

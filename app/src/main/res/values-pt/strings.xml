@@ -150,4 +150,8 @@
         <item>nov.</item>
         <item>dez.</item>
     </string-array>
+    <string name="err_saldo">Este saldo não é válido</string>
+    <string name="tarjeta_anadida">Cartão «%1$s» adicionado</string>
+    <string name="enviar_titulo">Enviar cartão</string>
+    <string name="err_compartir">Não é possível partilhar</string>
 </resources>

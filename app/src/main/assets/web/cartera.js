@@ -165,6 +165,8 @@ const ICO = (() => {
     archivar: svg48(`<rect x="10" y="18" width="28" height="23" rx="4" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="6" y="9" width="36" height="10" rx="3" fill="${C}" stroke="${G}" stroke-width="3.2"/><line x1="20" y1="26" x2="28" y2="26" stroke="${AC}" stroke-width="3.4" stroke-linecap="round"/>` + l(15, 33, 33, C, 2.6)),
     borrar: svg48(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>` + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
     lupa: svg48(`<line x1="29" y1="29" x2="39" y2="39" stroke="${G}" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="${C}" stroke-width="2.8" stroke-linecap="round"/>`),
+    saldo: svg48(`<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><circle cx="24" cy="24" r="11" fill="${C}"/><path d="M28,19.5 a5.5,5 0 1 0 0,9" fill="none" stroke="${G}" stroke-width="3" stroke-linecap="round"/>` + l(17, 22.5, 26, G, 2.6) + l(17, 26.5, 26, G, 2.6)),
+    enviar: svg48(`<path d="M5,22 L43,6 L33,42 L22,29 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><path d="M22,29 L43,6 L24,34 Z" fill="${C}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`),
     rueda: svg48(`<path d="${d} Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="none" stroke="${C}" stroke-width="3.2"/>`),
   };
 })();
@@ -180,14 +182,77 @@ function opcionesHtml(t) {
   const adj = t.adjuntos || [];
   if (adj.length) o.push(["adjuntos", ICO.doc, adj.some(a => a.tipo === "pdf") ? tr("abrir_pdf") : tr("ver_imagen")]);
   if (c) o.push(["contenido", ICO.ver, tr("ver_contenido")], ["reconocer", ICO.cal, tr("reconocer")]);
+  if (t.clase !== "entrada") o.push(["saldo", ICO.saldo, tr("saldo")]);
+  o.push(["enviar", ICO.enviar, tr("enviar_otro")]);
   o.push(["inicio", ICO.casa, tr("a_inicio")], null, ["archivar", ICO.archivar, tr("archivar")], ["borrar", ICO.borrar, tr("borrar"), "peligro"]);
   return o.map(x => x ? `<button data-op="${x[0]}" class="${x[3] || ""}"><span class="ic">${x[1]}</span>${esc(x[2])}</button>` : '<hr>').join("");
 }
+
+// ---------------------------------------------------------------- saldo a mano
+
+const tieneSaldo = t => typeof t.saldo === "number" && isFinite(t.saldo);
+/** «12,40 €» (moneda según la región del móvil) o «350 puntos». */
+function textoSaldo(v, unidad) {
+  const idioma = navigator.language || IDIOMA;
+  if (unidad === "puntos") {
+    let x; try { x = new Intl.NumberFormat(idioma, {maximumFractionDigits: 2}).format(v); } catch (e) { x = String(v); }
+    return tr("n_puntos", x, v);
+  }
+  try { return new Intl.NumberFormat(idioma, {style: "currency", currency: datos.moneda || "EUR"}).format(v); }
+  catch (e) { return String(v); }
+}
+/** Número escrito a mano (coma o punto decimal); NaN si está vacío o no vale. */
+function leerNumero(txt) {
+  const x = String(txt).trim().replace(/\s/g, "").replace(",", ".");
+  return x === "" || !/^\d*\.?\d*$/.test(x) ? NaN : Number(x);
+}
+
+let saldoT = null, saldoUni = "moneda";
+function pintarSaldoDlg() {
+  const tiene = tieneSaldo(saldoT);
+  $("#saldotit").textContent = tiene ? tr("saldo_actual", textoSaldo(saldoT.saldo, saldoT.saldoUnidad)) : tr("sin_saldo");
+  $("#saldouni").hidden = tiene;
+  document.querySelectorAll("#saldouni button").forEach(b => b.classList.toggle("on", b.dataset.u === saldoUni));
+  $("#saldorestar").hidden = !tiene;
+  $("#saldoponer").parentElement.classList.toggle("uno", !tiene);
+}
+function abrirSaldo(t) {
+  saldoT = t; saldoUni = t.saldoUnidad === "puntos" ? "puntos" : "moneda";
+  $("#saldoimp").value = "";
+  pintarSaldoDlg();
+  $("#saldodlg").hidden = false;
+  $("#saldoimp").focus();
+}
+function cerrarSaldo() { $("#saldodlg").hidden = true; saldoT = null; }
+async function aplicarSaldo(restar) {
+  const v = leerNumero($("#saldoimp").value);
+  if (!isFinite(v)) { avisar(tr("importe_mal")); $("#saldoimp").focus(); return; }
+  let nuevo = restar ? Math.round((saldoT.saldo - v) * 100) / 100 : Math.round(v * 100) / 100;
+  const cero = nuevo < 0;
+  if (cero) nuevo = 0;   // no baja de 0
+  const unidad = tieneSaldo(saldoT) ? saldoT.saldoUnidad : saldoUni;
+  try {
+    await api("/cartera/guardar", "POST", {id: saldoT.id, saldo: nuevo, saldoUnidad: unidad});
+    cerrarSaldo();
+    await cargar();
+    if (actual) { const n = datos.tarjetas.find(x => x.id === actual.id); if (n) { actual = n; pintarVer(); } }
+    avisar(cero ? tr("saldo_cero") : tr("saldo_guardado"));
+  } catch (e) { avisar(e.message); }
+}
+$("#saldouni").addEventListener("click", e => {
+  const b = e.target.closest("button[data-u]");
+  if (!b) return;
+  saldoUni = b.dataset.u; pintarSaldoDlg();
+});
+$("#saldorestar").onclick = () => aplicarSaldo(true);
+$("#saldoponer").onclick = () => aplicarSaldo(false);
+$("#saldocancelar").onclick = cerrarSaldo;
 
 function filaHtml(t, hueco) {
   const col = t.color || "#c9d1d8";
   const ins = [];
   if (t.clase === "entrada" && t.evento) ins.push(`<span class="ins">${esc(textoEvento(t))}</span>`);
+  if (t.clase !== "entrada" && tieneSaldo(t)) ins.push(`<span class="ins">${esc(textoSaldo(t.saldo, t.saldoUnidad))}</span>`);
   if (t._caduca === "caducada") ins.push(`<span class="ins mal">${esc(tr("caducada"))}</span>`);
   else if (t._caduca === "pronto") ins.push(`<span class="ins pronto">${esc(tr("caduca_pronto"))}</span>`);
   const sub = t.tipo === "QR_CODE" ? tr("qr") : (t.numero || "");
@@ -279,6 +344,9 @@ async function accionTarjeta(op, t) {
       if (r === "no") { avisar(tr("sin_fecha")); return; }
       abrirEditor(t);
       aplicarReconocido(JSON.parse(r));
+    } else if (op === "saldo") abrirSaldo(t);
+    else if (op === "enviar") {
+      if (puente) puente.enviarTarjeta(t.id); else avisar(tr("solo_app"));
     } else if (op === "inicio") {
       if (puente) puente.anadirAcceso(t.id); else avisar(tr("solo_app"));
     } else if (op === "archivar") {
@@ -328,6 +396,8 @@ function pintarVer() {
   $("#vtipo").textContent = (t.clase === "entrada" ? tr("entrada") : tr("tarjeta")) + (t.archivada ? tr("tipo_archivada") : "");
   const c = contenido(t);
   const hay = t.tipo && t.tipo !== "NINGUNO" && c;
+  $("#vsaldo").hidden = !(t.clase !== "entrada" && tieneSaldo(t));
+  $("#vsaldo").textContent = $("#vsaldo").hidden ? "" : textoSaldo(t.saldo, t.saldoUnidad);
   $("#vcodigo").hidden = !hay;
   const img = $("#vimg"), err = $("#verr");
   err.hidden = true; img.hidden = false;
@@ -394,6 +464,8 @@ function pintarColores() {
 function pintarClase() {
   document.querySelectorAll("#eclase button").forEach(b => b.classList.toggle("on", b.dataset.c === ed.clase));
   $("#eevento").hidden = ed.clase !== "entrada";
+  $("#esaldo").hidden = ed.clase === "entrada";
+  document.querySelectorAll("#esaldouni button").forEach(b => b.classList.toggle("on", b.dataset.u === (ed.saldoUnidad === "puntos" ? "puntos" : "moneda")));
 }
 
 function pintarAdjuntos() {
@@ -419,6 +491,7 @@ function abrirEditor(t) {
   $("#enumero").value = ed.numero || "";
   $("#etipo").value = ed.tipo || "NINGUNO";
   $("#enota").value = ed.nota || "";
+  $("#esaldov").value = typeof ed.saldo === "number" ? String(ed.saldo) : "";
   $("#efav").checked = !!ed.favorita;
   $("#ecaduca").value = ed.caduca || "";
   pintarChecks($("#ecadchecks"), OPC_CADUCA, ed.caducaAvisos);
@@ -469,6 +542,12 @@ $("#enumero").addEventListener("input", () => {
   vistaPrevia();
 });
 $("#etipo").addEventListener("change", vistaPrevia);
+$("#esaldouni").addEventListener("click", e => {
+  const b = e.target.closest("button[data-u]");
+  if (!b) return;
+  ed.saldoUnidad = b.dataset.u;
+  pintarClase();
+});
 $("#eclase").addEventListener("click", e => {
   const b = e.target.closest("button[data-c]");
   if (!b) return;
@@ -501,6 +580,13 @@ async function guardar() {
     codigo: ed.codigo || "", bruto: ed.bruto || "", color: ed.color || "", nota: $("#enota").value, favorita: $("#efav").checked,
     caduca: $("#ecaduca").value || "", caducaAvisos: leerChecks($("#ecadchecks")), adjuntos: ed.adjuntos,
   };
+  if (ed.clase !== "entrada") {
+    const txt = $("#esaldov").value.trim();
+    const v = leerNumero(txt);
+    if (txt && !isFinite(v)) { avisar(tr("importe_mal")); $("#esaldov").focus(); return; }
+    o.saldo = txt ? v : "";   // vacío = sin saldo
+    o.saldoUnidad = ed.saldoUnidad === "puntos" ? "puntos" : "moneda";
+  }
   if (ed.clase === "entrada") {
     const dia = $("#efecha").value, hora = $("#ehora").value;
     if (!dia) { avisar(tr("pon_dia")); $("#efecha").focus(); return; }
@@ -656,6 +742,7 @@ $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr
 function cerrarTodo() {
   if (!$("#dlg").hidden) cerrarDlg(false);
   $("#cont").hidden = true;
+  if (!$("#saldodlg").hidden) cerrarSaldo();
   if (!$("#editar").hidden) cerrarEditor();
   if (!$("#ajustes").hidden) cerrarAjustes();
   if (!$("#ver").hidden) cerrarVer();
@@ -716,6 +803,7 @@ window.alNativo = m => {
 /** Botón atrás de Android: cierra lo último que se abrió. Devuelve true si había algo que cerrar. */
 window.atras = () => {
   if (!$("#dlg").hidden) { cerrarDlg(false); return true; }
+  if (!$("#saldodlg").hidden) { cerrarSaldo(); return true; }
   if (!$("#cont").hidden) { $("#cont").hidden = true; return true; }
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
