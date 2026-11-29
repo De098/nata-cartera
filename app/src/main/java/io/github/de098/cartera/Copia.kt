@@ -1,5 +1,6 @@
 package io.github.de098.cartera
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.OutputStream
@@ -32,6 +33,7 @@ object Copia {
             texto(z, "copia.json", JSONObject().put("app", APP).put("formato", 1)
                 .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
             texto(z, "ajustes.json", Nucleo.ajustes().toString(1))
+            texto(z, "viajes.json", Viajes.todos().toString(1))
             Nucleo.tarjetas.listFiles()?.sortedBy { it.name }?.forEach { f ->
                 if (f.isFile && f.name.endsWith(".json") && !f.name.startsWith(".")) texto(z, "tarjetas/${f.name}", f.readText())
             }
@@ -59,6 +61,8 @@ object Copia {
             texto(z, "copia.json", JSONObject().put("app", APP).put("formato", 1).put("una", true)
                 .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
             texto(z, "tarjetas/$id.json", j.toString(1))
+            // su viaje (solo el nombre): el otro móvil lo crea si no lo tiene
+            j.optString("viaje").takeIf { it.isNotEmpty() }?.let { texto(z, "viajes.json", Viajes.de(setOf(it)).toString(1)) }
             File(Nucleo.adjuntos, id).listFiles()?.sortedBy { it.name }?.forEach { f ->
                 if (f.isFile && Nucleo.ADJUNTO.matches(f.name)) {
                     z.putNextEntry(ZipEntry("adjuntos/$id/${f.name}"))
@@ -85,6 +89,11 @@ object Copia {
         var tarjetas = 0
         var nombreUna = ""
         var conFechas = false
+        // los viajes antes que las tarjetas: al guardarse, cada tarjeta comprueba que su viaje exista (copias viejas: no hay viajes.json)
+        val viajes = z.getEntry("viajes.json")?.let {
+            try { JSONArray(z.getInputStream(it).bufferedReader(Charsets.UTF_8).readText()) } catch (_: Exception) { null }
+        }
+        Viajes.unir(viajes)
         // primero los adjuntos (las tarjetas los comprueban al guardarse)
         for (e in z.entries()) {
             val m = ADJUNTO.matchEntire(e.name) ?: continue
@@ -98,6 +107,7 @@ object Copia {
             if (j.optString("id") != m.groupValues[1] || j.optString("nombre").isEmpty()) continue
             // se pasa por guardar() para comprobar todo; conserva «archivada», «uso» y demás, que guardar() no toma de fuera
             try {
+                Viajes.unir(viajes)   // por si guardar() quitó algún viaje que aún no tenía tramos
                 val id = Tarjetas.guardar(j)
                 Tarjetas.completarImportada(id, j)
                 tarjetas++

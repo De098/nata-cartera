@@ -130,7 +130,7 @@ function visibles() {
   if (seg === "tarjeta") l = l.filter(t => t.clase !== "entrada");
   if (seg === "entrada") l = l.filter(t => t.clase === "entrada");
   const q = norm($("#buscar").value.trim());
-  if (q) l = l.filter(t => norm(t.nombre + " " + t.numero + " " + t.nota).includes(q));
+  if (q) l = l.filter(t => norm(t.nombre + " " + t.numero + " " + t.nota + " " + nombreViaje(t.viaje)).includes(q));
   // el orden de la app: favoritas arriba y luego las usadas hace menos; las entradas, por fecha del evento
   if (seg === "entrada") l.sort((a, b) => (a.evento || "").localeCompare(b.evento || ""));
   else if (seg === "arch") l.sort((a, b) => (b.evento || "").localeCompare(a.evento || "") || (b.uso || 0) - (a.uso || 0));
@@ -330,13 +330,111 @@ function filaHtml(t, hueco) {
     (t.favorita && !t.archivada ? CHINCHETA : "") + `</div>`;
 }
 
+// ---------------------------------------------------------------- viajes (varias entradas o billetes bajo un nombre)
+
+let viajeAbierto = null;   // id del viaje con su menú desplegado
+const nombreViaje = id => id ? ((datos.viajes || []).find(v => v.id === id) || {}).nombre || "" : "";
+const porEvento = (a, b) => (a.evento || "").localeCompare(b.evento || "");
+/** Todos los tramos de un viaje (también los archivados), por fecha. */
+const tramosDe = vid => datos.tarjetas.filter(t => t.viaje === vid).sort(porEvento);
+const diaMes = iso => { const [, m, d] = iso.slice(0, 10).split("-").map(Number); return `${d} ${MESES[m - 1]}`; };
+
+/** Junta las entradas de un mismo viaje en un bloque (en el sitio de la primera); las demás quedan como están. */
+function agrupar(l) {
+  const out = [], bloques = new Map();
+  for (const t of l) {
+    const nombre = t.clase === "entrada" && t.viaje ? nombreViaje(t.viaje) : "";
+    if (!nombre) { out.push({t}); continue; }
+    let b = bloques.get(t.viaje);
+    if (!b) { b = {v: {id: t.viaje, nombre}, legs: []}; bloques.set(t.viaje, b); out.push(b); }
+    b.legs.push(t);
+  }
+  for (const b of bloques.values()) b.legs.sort(porEvento);
+  return out;
+}
+
+function viajeHtml(b, hueco) {
+  const todos = tramosDe(b.v.id);
+  const fechas = b.legs.filter(t => t.evento).map(t => t.evento);
+  const rango = fechas.length ? (diaMes(fechas[0]) + (diaMes(fechas[fechas.length - 1]) !== diaMes(fechas[0]) ? " – " + diaMes(fechas[fechas.length - 1]) : "")) : "";
+  const abre = viajeAbierto === b.v.id;
+  const hayActivos = todos.some(t => !t.archivada);
+  return `<div class="viaje${abre ? " abierto" : ""}${hueco ? " hueco" : ""}" data-viaje="${esc(b.v.id)}"><div class="viaje-cab">` +
+    `<div class="viaje-t"><span class="viaje-nombre">${esc(b.v.nombre)}</span><span class="viaje-sub">${esc(tr("viaje_n", b.legs.length) + (rango ? " · " + rango : ""))}</span></div>` +
+    `<button type="button" class="txt" data-vop="ver">${esc(tr("viaje_ver"))}</button>` +
+    `<button type="button" class="flecha" data-vop="menu" aria-label="${esc(tr("opciones"))}" aria-expanded="${abre}">▾</button></div>` +
+    `<div class="viaje-op"><button type="button" data-vop="renombrar">${esc(tr("viaje_renombrar"))}</button>` +
+    `<button type="button" data-vop="archivar">${esc(hayActivos ? tr("viaje_archivar") : tr("viaje_restaurar"))}</button>` +
+    `<button type="button" data-vop="deshacer" class="peligro">${esc(tr("viaje_deshacer"))}</button></div>` +
+    b.legs.map(t => filaHtml(t, false)).join("") + `</div>`;
+}
+
+async function accionViaje(op, id) {
+  try {
+    if (op === "menu") { viajeAbierto = viajeAbierto === id ? null : id; pintarLista(); }
+    else if (op === "ver") abrirViaje(id);
+    else if (op === "renombrar") abrirNombreViaje(id);
+    else if (op === "archivar") {
+      const hay = tramosDe(id).some(t => !t.archivada);
+      await api(hay ? "/cartera/viaje-archivar" : "/cartera/viaje-restaurar", "POST", id);
+      avisar(hay ? tr("viaje_archivado") : tr("viaje_restaurado"));
+      await cargar();
+    } else if (op === "deshacer") {
+      if (!(await preguntar(tr("viaje_deshacer_conf", nombreViaje(id)), tr("viaje_deshacer_si")))) return;
+      await api("/cartera/viaje-deshacer", "POST", id);   // los billetes NO se borran: solo se quitan del viaje
+      avisar(tr("viaje_deshecho"));
+      viajeAbierto = null;
+      await cargar();
+    }
+  } catch (err) { avisar(err.message); }
+}
+
+/** El viaje entero: todos sus tramos con su fecha; al tocar uno se abre su código. */
+function abrirViaje(id) {
+  $("#viajetit").textContent = nombreViaje(id);
+  $("#viajelista").innerHTML = tramosDe(id).map(t =>
+    `<button type="button" class="vtramo${actual && actual.id === t.id ? " actual" : ""}" data-id="${esc(t.id)}">${esc(t.nombre)}` +
+    `<small>${esc((t.evento ? textoEvento(t) : "") + (t.archivada ? (t.evento ? " · " : "") + tr("viaje_arch") : ""))}</small></button>`).join("");
+  $("#viajedlg").hidden = false;
+}
+$("#viajelista").addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  $("#viajedlg").hidden = true;
+  abrirVer(b.dataset.id);
+});
+$("#viajecerrar").onclick = () => { $("#viajedlg").hidden = true; };
+
+let viajeNombreId = null;
+function abrirNombreViaje(id) {
+  viajeNombreId = id;
+  $("#vnomtxt").value = nombreViaje(id);
+  $("#vnomdlg").hidden = false;
+  $("#vnomtxt").focus();
+}
+$("#vnomno").onclick = () => { $("#vnomdlg").hidden = true; viajeNombreId = null; };
+$("#vnomsi").onclick = async () => {
+  const n = $("#vnomtxt").value.trim();
+  if (!n) { avisar(tr("viaje_pon_nombre")); return; }
+  try {
+    await api("/cartera/viaje-renombrar", "POST", {id: viajeNombreId, nombre: n});
+    $("#vnomdlg").hidden = true; viajeNombreId = null;
+    await cargar();
+  } catch (e) { avisar(e.message); }
+};
+
 function pintarLista() {
   const l = visibles();
+  const el = agrupar(l);
   // hueco entre el grupo de fijadas (arriba) y el resto, si hay de los dos
+  const fij = x => (x.t ? x.t.favorita && !x.t.archivada : x.legs.some(t => t.favorita && !t.archivada));
   let nf = 0;
-  while (nf < l.length && l[nf].favorita && !l[nf].archivada) nf++;
+  while (nf < el.length && fij(el[nf])) nf++;
   if (abierta && !l.some(t => t.id === abierta && !t.archivada)) abierta = null;
-  $("#lista").innerHTML = l.map((t, i) => filaHtml(t, nf > 0 && nf < l.length && i === nf - 1)).join("");
+  $("#lista").innerHTML = el.map((x, i) => {
+    const hueco = nf > 0 && nf < el.length && i === nf - 1;
+    return x.t ? filaHtml(x.t, hueco) : viajeHtml(x, hueco);
+  }).join("");
   const v = $("#vacio");
   v.hidden = l.length > 0;
   if (!l.length) {
@@ -357,6 +455,8 @@ $("#seg").addEventListener("click", e => {
 $("#buscar").addEventListener("input", pintarLista);
 
 $("#lista").addEventListener("click", async e => {
+  const vb = e.target.closest("[data-vop]");
+  if (vb) { e.stopPropagation(); await accionViaje(vb.dataset.vop, vb.closest(".viaje").dataset.viaje); return; }
   const f = e.target.closest(".fila");
   if (!f) return;
   const id = f.dataset.id;
@@ -454,6 +554,7 @@ function pintarVer() {
   const cab = $("#vcab");
   cab.style.background = col; cab.style.color = contraste(col);
   $("#vnombre").textContent = t.nombre;
+  pintarBarraViaje();
   $("#vtipo").textContent = (t.clase === "entrada" ? tr("entrada") : tr("tarjeta")) + (t.archivada ? tr("tipo_archivada") : "");
   const c = contenido(t);
   const hay = t.tipo && t.tipo !== "NINGUNO" && c;
@@ -498,6 +599,37 @@ function pintarVer() {
 }
 
 $("#vvolver").onclick = cerrarVer;
+
+// pasar de un billete al siguiente del mismo viaje: botones ‹ › o deslizar a un lado
+function tramoActual() {
+  const l = actual && actual.viaje && nombreViaje(actual.viaje) ? tramosDe(actual.viaje) : [];
+  return {l, i: l.findIndex(x => x.id === (actual && actual.id))};
+}
+function pintarBarraViaje() {
+  const {l, i} = tramoActual();
+  $("#vviaje").hidden = l.length < 1 || i < 0;
+  if ($("#vviaje").hidden) return;
+  $("#vvnombre").textContent = nombreViaje(actual.viaje);
+  $("#vvpos").textContent = tr("viaje_tramo", i + 1, l.length);
+  $("#vant").disabled = i <= 0;
+  $("#vsig").disabled = i >= l.length - 1;
+}
+function irTramo(d) {
+  const {l, i} = tramoActual();
+  const n = l[i + d];
+  if (n) abrirVer(n.id);
+}
+$("#vant").onclick = () => irTramo(-1);
+$("#vsig").onclick = () => irTramo(1);
+$("#vtodo").onclick = () => { if (actual && actual.viaje) abrirViaje(actual.viaje); };
+let toque = null;
+$("#ver").addEventListener("touchstart", e => { toque = e.touches.length === 1 ? {x: e.touches[0].clientX, y: e.touches[0].clientY} : null; }, {passive: true});
+$("#ver").addEventListener("touchend", e => {
+  if (!toque || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+  toque = null;
+  if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.6) irTramo(dx < 0 ? 1 : -1);   // a la izquierda = el siguiente
+}, {passive: true});
 
 // ---------------------------------------------------------------- añadir y editar
 
@@ -561,12 +693,29 @@ function abrirEditor(t) {
   $("#efecha").value = ed.evento ? ed.evento.slice(0, 10) : "";
   $("#ehora").value = ed.evento && ed.eventoHora !== false && ed.evento.length >= 16 ? ed.evento.slice(11, 16) : "";
   $("#eprevio").value = String(ed.previo != null ? ed.previo : aj.previo);
+  pintarViajes();
   pintarClase(); pintarColores(); pintarAdjuntos();
   vistaPrevia();
   $("#editar").hidden = false;
   $("#editar").scrollTop = 0;
   bloquear();
 }
+
+/** El desplegable «Viaje» del editor: Ninguno, los que hay y «Crear un viaje nuevo…». */
+function pintarViajes() {
+  const vs = datos.viajes || [];
+  $("#eviaje").innerHTML = `<option value="">${esc(tr("viaje_ninguno"))}</option>` +
+    vs.map(v => `<option value="${esc(v.id)}">${esc(v.nombre)}</option>`).join("") +
+    `<option value="__nuevo">${esc(tr("viaje_nuevo"))}</option>`;
+  $("#eviaje").value = ed.viaje && vs.some(v => v.id === ed.viaje) ? ed.viaje : "";
+  $("#eviajenuevo").value = "";
+  $("#eviajenuevo").hidden = true;
+}
+$("#eviaje").addEventListener("change", () => {
+  const nuevo = $("#eviaje").value === "__nuevo";
+  $("#eviajenuevo").hidden = !nuevo;
+  if (nuevo) $("#eviajenuevo").focus();
+});
 
 function cerrarEditor() {
   $("#editar").hidden = true;
@@ -658,6 +807,11 @@ async function guardar() {
     o.evento = hora ? `${dia}T${hora}` : dia;
     o.eventoHora = !!hora;
     o.previo = Number($("#eprevio").value) || 0;
+    if ($("#eviaje").value === "__nuevo") {   // viaje nuevo: la app lo crea al guardar (o usa el que ya tenga ese nombre)
+      const nv = $("#eviajenuevo").value.trim();
+      if (!nv) { avisar(tr("viaje_pon_nombre")); $("#eviajenuevo").focus(); return; }
+      o.viajeNuevo = nv; o.viaje = "";
+    } else o.viaje = $("#eviaje").value;
   }
   const veniaDeVer = !$("#ver").hidden;
   try {
@@ -816,7 +970,7 @@ $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr
 
 function cerrarTodo() {
   if (!$("#dlg").hidden) cerrarDlg(false);
-  $("#cont").hidden = true;
+  $("#cont").hidden = true; $("#vnomdlg").hidden = true; $("#viajedlg").hidden = true;
   if (!$("#saldodlg").hidden) cerrarSaldo();
   if (!$("#movdlg").hidden) cerrarMov();
   if (!$("#editar").hidden) cerrarEditor();
@@ -882,6 +1036,8 @@ window.atras = () => {
   if (!$("#saldodlg").hidden) { cerrarSaldo(); return true; }
   if (!$("#movdlg").hidden) { cerrarMov(); return true; }
   if (!$("#cont").hidden) { $("#cont").hidden = true; return true; }
+  if (!$("#vnomdlg").hidden) { $("#vnomdlg").hidden = true; return true; }
+  if (!$("#viajedlg").hidden) { $("#viajedlg").hidden = true; return true; }
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
   if (!$("#ver").hidden) { cerrarVer(); return true; }

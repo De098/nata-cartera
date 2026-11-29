@@ -221,6 +221,29 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 .mov button { flex: none; width: 40px; min-height: 40px; padding: 0; color: var(--rojo); border-color: var(--rojo); }
 .movvacio { text-align: center; color: var(--suave); margin: 14px 0 !important; font-weight: 600 !important; }
 /* confirmaciones y avisos */
+/* viajes: varias entradas o billetes juntos bajo un nombre */
+.viaje { margin-bottom: 10px; border: 2px solid var(--borde); border-radius: 16px; padding: 6px 8px 0; background: var(--sel); }
+.viaje.hueco { margin-bottom: 30px; }
+.viaje .fila:last-child { margin-bottom: 8px; }
+.viaje-cab { display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.viaje-t { flex: 1; min-width: 0; padding-left: 6px; }
+.viaje-nombre { display: block; font-weight: 800; font-size: 1.1rem; overflow-wrap: anywhere; }
+.viaje-sub { display: block; font-size: .85rem; color: var(--suave); font-weight: 700; }
+.viaje-cab .txt { flex: none; min-height: 40px; font-size: .95rem; }
+.viaje-cab .flecha { flex: none; width: 44px; min-height: 40px; padding: 0; background: none; }
+.viaje.abierto .viaje-cab .flecha { transform: rotate(180deg); }
+.viaje-op { display: none; padding: 0 0 8px; }
+.viaje.abierto .viaje-op { display: block; }
+.viaje-op button { display: block; width: 100%; text-align: left; margin-bottom: 6px; min-height: 46px; }
+.viaje-op button:last-child { margin-bottom: 0; }
+.vviaje { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.vviaje .icono { width: 48px; font-size: 1.8rem; line-height: 1; }
+.vviaje-ver { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; text-align: center; }
+.vviaje-ver b { overflow-wrap: anywhere; }
+.vviaje-ver span { font-size: .85rem; color: var(--suave); font-weight: 700; }
+.vtramo { display: block; width: 100%; text-align: left; margin-bottom: 6px; min-height: 52px; padding: 6px 12px; }
+.vtramo small { display: block; color: var(--suave); font-weight: 700; }
+.vtramo.actual { border: 2px solid var(--acento); }
 .dlg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: rgba(36,31,49,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .dlg-caja { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; }
 .dlg-caja p { margin: 0 0 16px; font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
@@ -264,6 +287,11 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
       <span class="grande"></span>
     </div>
     <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p><p id="vsaldo" hidden style="font-size:.9rem;font-weight:700;margin-top:2px"></p><button id="vmov" type="button" class="txt" hidden data-t="movimientos" style="min-height:36px;padding:0;margin-top:2px;text-decoration:underline"></button></div>
+    <div id="vviaje" class="vviaje" hidden>
+      <button id="vant" type="button" class="icono" data-t-aria="viaje_anterior" aria-label="Anterior">‹</button>
+      <button id="vtodo" type="button" class="vviaje-ver"><b id="vvnombre"></b><span id="vvpos"></span></button>
+      <button id="vsig" type="button" class="icono" data-t-aria="viaje_siguiente" aria-label="Siguiente">›</button>
+    </div>
     <div id="vcodigo" class="codigo"><img id="vimg" data-t-alt="cod_alt" alt="Código"><p id="verr" hidden></p></div>
     <p id="vnum" class="numero"></p>
     <div id="vinfo" class="info" hidden></div>
@@ -336,6 +364,9 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
       </div>
       <label for="eprevio" class="suave" data-t="previo_label" style="font-weight:600;margin-top:8px;display:block">Aviso previo (además del aviso del propio día)</label>
       <select id="eprevio"></select>
+      <label for="eviaje" class="suave" data-t="viaje" style="font-weight:600;margin-top:8px;display:block">Viaje</label>
+      <select id="eviaje"></select>
+      <input id="eviajenuevo" type="text" maxlength="60" autocomplete="off" data-t-placeholder="viaje_nombre_ph" placeholder="Roma, marzo" hidden style="margin-top:6px">
     </div>
     <div class="campo">
       <span class="rotulo" data-t="color">Color</span>
@@ -439,6 +470,20 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
       <button id="movvaciar" class="peligro" data-t="mov_vaciar">Vaciar historial</button>
       <button id="movcerrar" class="primario" data-t="cerrar">Cerrar</button>
     </div>
+  </div>
+</div>
+<div id="viajedlg" class="dlg" hidden>
+  <div class="dlg-caja">
+    <p id="viajetit"></p>
+    <div id="viajelista" class="movlista"></div>
+    <div class="dlg-bots uno"><button id="viajecerrar" class="primario" data-t="cerrar">Cerrar</button></div>
+  </div>
+</div>
+<div id="vnomdlg" class="dlg" hidden>
+  <div class="dlg-caja">
+    <p data-t="viaje_nombre_titulo">Nombre del viaje</p>
+    <input id="vnomtxt" type="text" maxlength="60" autocomplete="off" data-t-placeholder="viaje_nombre_ph" placeholder="Roma, marzo">
+    <div class="dlg-bots" style="margin-top:14px"><button id="vnomno" data-t="cancelar">Cancelar</button><button id="vnomsi" class="primario" data-t="guardar">Guardar</button></div>
   </div>
 </div>
 <div id="cont" class="dlg" hidden>

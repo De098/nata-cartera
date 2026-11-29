@@ -30,7 +30,9 @@ se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade
 - **Caducidades**: cualquier tarjeta puede caducar; avisos configurables (por defecto 30 días antes y el mismo día) y
   distintivos «Caduca pronto» y «Caducada».
 - **Widget de fijadas** (pulsar una abre su código) y **acceso directo** a una tarjeta en la pantalla de inicio.
-- **Copia de seguridad** en un `.zip` (tarjetas y adjuntos).
+- **Botón en los ajustes rápidos** de Android (la persiana de arriba): «Cartera» abre a pantalla completa el código de la tarjeta fijada más alta, o el inicio si no hay ninguna.
+- **Viajes**: en el editor de una entrada, el desplegable «Viaje» deja elegir uno, crear uno nuevo o ninguno. En el inicio las entradas de un viaje salen juntas en un bloque con su nombre y sus tramos por fecha; desde el bloque se ve el viaje entero y, en la vista del código, se pasa de un billete al siguiente con ‹ › o deslizando. Al archivar todos sus tramos el viaje queda archivado; deshacer un viaje NO borra sus billetes, solo los desagrupa (los viajes están en `viajes.json`).
+- **Copia de seguridad** en un `.zip` (tarjetas, adjuntos y viajes).
 - **Importar de otras apps** (Ajustes > Importar de otras apps): el formato se detecta por el contenido del archivo, no por su
   nombre. Admite **Catima** (su `.zip` con `catima.csv` y las imágenes de frente y dorso, y el `.csv` suelto de las versiones
   anteriores, con o sin línea de versión), **Loyalty Card Keychain** (su CSV), **pases de Apple Wallet** (`.pkpass` y

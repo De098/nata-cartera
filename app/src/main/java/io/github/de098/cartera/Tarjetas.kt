@@ -103,9 +103,16 @@ object Tarjetas {
                 ?: throw ErrorUsuario(Nucleo.s(R.string.err_pon_dia))
             j.put("evento", ev)
             j.put("eventoHora", if (e.has("eventoHora")) e.optBoolean("eventoHora") else j.optBoolean("eventoHora", true))
+            // viaje: «viajeNuevo» crea uno (o reutiliza el del mismo nombre); si no, «viaje» ha de existir; vacío = ninguno
+            val nuevoViaje = e.optString("viajeNuevo").trim()
+            if (nuevoViaje.isNotEmpty()) j.put("viaje", Viajes.crear(nuevoViaje))
+            else {
+                val v = if (e.has("viaje")) e.optString("viaje") else j.optString("viaje")
+                if (v.isNotEmpty() && Viajes.existe(v)) j.put("viaje", v) else j.remove("viaje")
+            }
             j.put("previo", (if (e.has("previo")) e.optInt("previo") else j.optInt("previo", Nucleo.ajustes().optInt("previo"))).coerceIn(0, 30))
         } else {
-            j.remove("evento"); j.remove("eventoHora"); j.remove("previo")
+            j.remove("evento"); j.remove("eventoHora"); j.remove("previo"); j.remove("viaje")
         }
 
         // saldo a mano (solo tarjetas): número >= 0; vacío = sin saldo; «saldoUnidad»: moneda o puntos
@@ -166,6 +173,8 @@ object Tarjetas {
             j.put("archivada", false); j.put("conservar", false)
         }
         Nucleo.escribir(archivo(id), j.toString(1))
+        // si la entrada dejó su viaje o cambió de viaje, el viaje que quede vacío se quita
+        if (antes != null && antes.optString("viaje").isNotEmpty() && antes.optString("viaje") != j.optString("viaje")) limpiarViajes()
         return id
     }
 
@@ -191,6 +200,7 @@ object Tarjetas {
         if (!Nucleo.ID.matches(id)) return
         archivo(id).delete()
         File(Nucleo.adjuntos, id).deleteRecursively()
+        limpiarViajes()
     }
 
     @Synchronized
@@ -203,7 +213,33 @@ object Tarjetas {
     /** Tras guardar una tarjeta venida de una copia: recupera su estado (uso, archivada…) y los campos que esta versión no conoce. */
     fun completarImportada(id: String, origen: JSONObject) = cambiar(id) { destino ->
         for (k in listOf("creada", "uso", "archivada", "conservar")) if (origen.has(k)) destino.put(k, origen.get(k))
-        for (k in origen.keys()) if (!destino.has(k)) destino.put(k, origen.get(k))
+        for (k in origen.keys()) if (k != "viaje" && !destino.has(k)) destino.put(k, origen.get(k))   // «viaje» ya lo validó guardar()
+    }
+
+    // ---------------------------------------------------------------- viajes (la lista está en [Viajes])
+
+    /** Quita los viajes que se han quedado sin ningún tramo. */
+    @Synchronized
+    fun limpiarViajes() = Viajes.dejar(todas().map { it.optString("viaje") }.filter { it.isNotEmpty() }.toSet())
+
+    /** Deshacer un viaje: se quita de la lista y sus billetes se quedan sueltos (NO se borran). */
+    @Synchronized
+    fun deshacerViaje(id: String) {
+        if (!Nucleo.ID.matches(id)) return
+        for (j in todas()) if (j.optString("viaje") == id) { j.remove("viaje"); Nucleo.escribir(archivo(j.optString("id")), j.toString(1)) }
+        limpiarViajes()
+    }
+
+    /** Archivar un viaje es archivar todos sus tramos (así el viaje queda archivado por sí solo). */
+    @Synchronized
+    fun archivarViaje(id: String) {
+        for (j in todas()) if (j.optString("viaje") == id && !j.optBoolean("archivada")) { j.put("archivada", true); Nucleo.escribir(archivo(j.optString("id")), j.toString(1)) }
+    }
+
+    /** Restaurar un viaje: todos sus tramos vuelven a la lista y ya no se archivan solos. */
+    @Synchronized
+    fun restaurarViaje(id: String) {
+        for (j in todas()) if (j.optString("viaje") == id && j.optBoolean("archivada")) { j.put("archivada", false); j.put("conservar", true); Nucleo.escribir(archivo(j.optString("id")), j.toString(1)) }
     }
 
     fun marcarUso(id: String) = cambiar(id) { it.put("uso", System.currentTimeMillis()) }
@@ -268,6 +304,7 @@ object Tarjetas {
         }
         return JSONObject()
             .put("tarjetas", a)
+            .put("viajes", Viajes.todos())
             .put("formatos", JSONArray(Nucleo.FORMATOS.map { JSONArray().put(it.first).put(it.second) }))
             .put("ajustes", Nucleo.ajustes())
             .put("moneda", monedaDelMovil())
