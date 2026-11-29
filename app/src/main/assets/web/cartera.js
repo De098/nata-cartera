@@ -444,7 +444,7 @@ function pintarChecks(cont, opciones, seleccion) {
   for (const d of seleccion) if (!todas.some(o => o[0] === d)) todas.push([d, tr("antes", d)]);
   todas.sort((a, b) => a[0] - b[0]);
   cont.innerHTML = todas.map(([d, n]) =>
-    `<label class="check"><input type="checkbox" data-d="${d}" ${seleccion.includes(d) ? "checked" : ""}> ${esc(n)}</label>`).join("");
+    `<label class="calarma"><span>${esc(n)}</span><input type="checkbox" role="switch" data-d="${d}" ${seleccion.includes(d) ? "checked" : ""}></label>`).join("");
 }
 const leerChecks = cont => Array.from(cont.querySelectorAll("input:checked"), i => Number(i.dataset.d)).sort((a, b) => b - a);
 
@@ -694,6 +694,7 @@ for (const b of document.querySelectorAll(".bavisos")) b.onclick = () => { if (p
 // ---------------------------------------------------------------- ajustes
 
 function abrirAjustes() {
+  $("#ajic1").innerHTML = ICO.cal; $("#ajic2").innerHTML = ICO.doc; $("#ajic3").innerHTML = ICO.ver;
   const a = datos.ajustes || {};
   $("#ajhora").value = a.hora || "09:00";
   $("#ajprevio").value = String(a.previo != null ? a.previo : 1);
@@ -701,7 +702,7 @@ function abrirAjustes() {
   try { $("#ajversion").textContent = puente ? puente.version() : ""; } catch (e) {}
   refrescarAvisos();
   $("#ajustes").hidden = false;
-  $("#ajustes").scrollTop = 0;
+  $("#ajustes .cuerpo").scrollTop = 0;
   bloquear();
 }
 function cerrarAjustes() { $("#ajustes").hidden = true; bloquear(); }
@@ -733,6 +734,8 @@ document.addEventListener("click", ev => {
   cerrarBuscar();
 });
 $("#ajvolver").onclick = cerrarAjustes;
+$("#ajustes").addEventListener("click", e => { if (e.target === $("#ajustes")) cerrarAjustes(); });   // tocar fuera la cierra
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#ajustes").hidden && $("#dlg").hidden) cerrarAjustes(); });
 $("#ajexportar").onclick = () => { if (puente) puente.exportar(); else avisar(tr("solo_app")); };
 $("#ajotras").onclick = () => { if (puente) puente.importarOtras(); else avisar(tr("solo_app")); };
 $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr("solo_app")); };

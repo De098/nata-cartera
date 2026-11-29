@@ -139,8 +139,17 @@ input#buscar[hidden] { display: none; }
 /* formulario */
 .campo { margin-bottom: 16px; }
 .campo > label, .campo > .rotulo { display: block; font-weight: 800; margin-bottom: 4px; }
-.campo input[type=checkbox], .checks input[type=checkbox] { width: 26px; height: 26px; flex: none; accent-color: var(--acento); }
-.check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; }
+/* interruptor (label.calarma, como en Nata PDF): sí/no siempre con interruptor, nunca con casilla */
+label.calarma { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 2px 0;
+  font-weight: 700; color: var(--texto); cursor: pointer; -webkit-user-select: none; user-select: none; }
+label.calarma > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; min-height: 0; padding: 0; margin: 0;
+  flex: none; border: 0; border-radius: 13px; background: #c9c6cf; cursor: pointer; transition: background .18s; }
+label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+label.calarma > input:checked { background: var(--acento); }
+label.calarma > input:checked::after { transform: translateX(20px); }
+label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .botones2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
 .prev { margin-top: 8px; }
@@ -163,7 +172,21 @@ input#buscar[hidden] { display: none; }
 .contenido { margin: 0 0 14px; max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.85rem/1.35 monospace;
   background: var(--fondo); border: 2px solid var(--borde); border-radius: 10px; padding: 8px; user-select: text; }
 
-/* ajustes */
+/* ajustes: ventana centrada con el fondo oscurecido (como en Nata PDF) */
+#ajustes.capa { background: rgba(36,31,49,.55); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); }
+#ajustes .caja-ajustes { background: var(--fondo); width: 100%; max-width: 560px; max-height: 100%; border-radius: 16px;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+#ajustes .acab { flex: none; padding: 14px 20px 6px; }
+#ajustes .acab h2 { margin: 0; font-size: 1.3rem; }
+#ajustes .cuerpo { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px 16px; }
+#ajustes .caja { margin-bottom: 12px; }
+#ajustes .caja h3 { display: flex; align-items: center; gap: 8px; }
+#ajustes .caja h3 .ic-svg { width: 1.5em; height: 1.5em; flex: none; }
+#ajustes .sub { margin: 14px 0 0; font-weight: 800; }
+#ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
+#ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+@media (min-width: 900px) { #ajustes .caja-ajustes { max-width: 680px; max-height: 88%; } }
 .caja { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
 .caja h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .caja p { margin: 6px 0; }
@@ -313,7 +336,7 @@ input#buscar[hidden] { display: none; }
       <textarea id="enota" maxlength="2000"></textarea>
     </div>
     <div class="campo">
-      <label class="check"><input type="checkbox" id="efav"> <span data-t="favorita_check">Fijar arriba (también sale en el widget)</span></label>
+      <label class="calarma"><span data-t="favorita_check">Fijar arriba (también sale en el widget)</span><input type="checkbox" role="switch" id="efav"></label>
     </div>
     <div class="campo">
       <label for="ecaduca" data-t="caduca_el">Caduca el (opcional)</label>
@@ -334,45 +357,43 @@ input#buscar[hidden] { display: none; }
 
 <!-- ajustes -->
 <section id="ajustes" class="capa" hidden>
-  <div class="capa-in">
-    <div class="barra">
-      <button id="ajvolver" class="txt flecha-atras" data-t="volver">Volver</button>
-      <h2 data-t="ajustes">Ajustes</h2>
-      <span style="width:80px"></span>
-    </div>
-    <div class="caja">
-      <h3 data-t="aj_avisos">Avisos</h3>
-      <div id="ajavisosmal" class="aviso-permiso" hidden>
-        <p data-t="avisos_off">Los avisos están desactivados: actívalos en los ajustes de Android.</p>
-        <button class="bavisos" data-t="abrir_ajustes_avisos">Abrir ajustes de notificaciones</button>
+  <div class="caja-ajustes" role="dialog" aria-modal="true">
+    <header class="acab"><h2 data-t="ajustes">Ajustes</h2></header>
+    <div class="cuerpo">
+      <div class="caja">
+        <h3><span id="ajic1"></span><span data-t="aj_avisos">Avisos</span></h3>
+        <div id="ajavisosmal" class="aviso-permiso" hidden>
+          <p data-t="avisos_off">Los avisos están desactivados: actívalos en los ajustes de Android.</p>
+          <button class="bavisos" data-t="abrir_ajustes_avisos">Abrir ajustes de notificaciones</button>
+        </div>
+        <p class="suave" data-t="aj_avisos_info">Las entradas avisan el día del evento y, si quieres, unos días antes. Las caducidades avisan los días que elijas.</p>
+        <label for="ajhora" data-t="aj_hora" style="font-weight:800">Hora de los avisos</label>
+        <input id="ajhora" type="time">
+        <label for="ajprevio" data-t="aj_previo" style="font-weight:800;margin-top:10px;display:block">Aviso previo de las entradas nuevas</label>
+        <select id="ajprevio"></select>
+        <p data-t="aj_cad" class="sub">Avisos de caducidad de las tarjetas nuevas</p>
+        <div id="ajcad" class="checks"></div>
       </div>
-      <p class="suave" data-t="aj_avisos_info">Las entradas avisan el día del evento y, si quieres, unos días antes. Las caducidades avisan los días que elijas.</p>
-      <label for="ajhora" data-t="aj_hora" style="font-weight:800">Hora de los avisos</label>
-      <input id="ajhora" type="time">
-      <label for="ajprevio" data-t="aj_previo" style="font-weight:800;margin-top:10px;display:block">Aviso previo de las entradas nuevas</label>
-      <select id="ajprevio"></select>
-      <p data-t="aj_cad" style="margin-top:12px;font-weight:800">Avisos de caducidad de las tarjetas nuevas</p>
-      <div id="ajcad" class="checks"></div>
-    </div>
-    <div class="caja">
-      <h3 data-t="aj_importar_t">Importar de otras apps</h3>
-      <p data-t="aj_importar_p">Trae tus tarjetas de otra app. El formato se reconoce solo, mirando el archivo por dentro.</p>
-      <button id="ajotras" class="primario" data-t="aj_importar_b" style="width:100%">Importar…</button>
-      <p class="suave" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
-    </div>
-    <div class="caja">
-      <h3 data-t="aj_copia_t">Copia de seguridad</h3>
-      <p data-t="aj_copia_p">Guarda todo (tarjetas, entradas y sus adjuntos) en un archivo .zip, o recupéralo. Al recuperar no se borra nada.</p>
-      <div class="botones2">
-        <button id="ajexportar" data-t="aj_guardar_copia">Guardar copia</button>
-        <button id="ajimportar" data-t="aj_recuperar_copia">Recuperar copia</button>
+      <div class="caja">
+        <h3><span id="ajic2"></span><span data-t="aj_copias_t">Copias e importación</span></h3>
+        <p class="sub" data-t="aj_copia_t" style="margin-top:4px">Copia de seguridad</p>
+        <p data-t="aj_copia_p">Guarda todo (tarjetas, entradas y sus adjuntos) en un archivo .zip, o recupéralo. Al recuperar no se borra nada.</p>
+        <div class="botones2">
+          <button id="ajexportar" data-t="aj_guardar_copia">Guardar copia</button>
+          <button id="ajimportar" data-t="aj_recuperar_copia">Recuperar copia</button>
+        </div>
+        <p class="sub" data-t="aj_importar_t">Importar de otras apps</p>
+        <p data-t="aj_importar_p">Trae tus tarjetas de otra app. El formato se reconoce solo, mirando el archivo por dentro.</p>
+        <button id="ajotras" class="primario" data-t="aj_importar_b" style="width:100%">Importar…</button>
+        <p class="suave" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
+      </div>
+      <div class="caja">
+        <h3><span id="ajic3"></span><span data-t="aj_acerca_t">Acerca de</span></h3>
+        <p><span data-t="app">Cartera</span> <span id="ajversion"></span>. <span data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</span></p>
+        <p class="suave" data-t="aj_licencias">Software libre (GPL-3.0). Los códigos se dibujan y se leen con ZXing (Apache 2.0). Tipografía Nunito (SIL OFL 1.1).</p>
       </div>
     </div>
-    <div class="caja">
-      <h3 data-t="aj_acerca_t">Acerca de</h3>
-      <p><span data-t="app">Cartera</span> <span id="ajversion"></span>. <span data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</span></p>
-      <p class="suave" data-t="aj_licencias">Software libre (GPL-3.0). Los códigos se dibujan y se leen con ZXing (Apache 2.0). Tipografía Nunito (SIL OFL 1.1).</p>
-    </div>
+    <footer class="apie"><button id="ajvolver" class="primario" data-t="aceptar">Aceptar</button></footer>
   </div>
 </section>
 
