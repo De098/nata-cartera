@@ -218,21 +218,43 @@ function pintarSaldoDlg() {
 }
 function abrirSaldo(t) {
   saldoT = t; saldoUni = t.saldoUnidad === "puntos" ? "puntos" : "moneda";
-  $("#saldoimp").value = "";
+  $("#saldoimp").value = ""; $("#saldonota").value = "";
   pintarSaldoDlg();
   $("#saldodlg").hidden = false;
   $("#saldoimp").focus();
 }
 function cerrarSaldo() { $("#saldodlg").hidden = true; saldoT = null; }
+/** Importe escrito a mano: «12,50» (total nuevo), «+5» (recarga) o «−3,20» / «-3,20» (gasto). Devuelve {rel: 1 | -1 | 0, v} o null. */
+function leerImporte(txt) {
+  let x = String(txt).trim().replace(/^[−–]/, "-"), rel = 0;
+  if (x[0] === "+") { rel = 1; x = x.slice(1); }
+  else if (x[0] === "-") { rel = -1; x = x.slice(1); }
+  const v = leerNumero(x);
+  return isFinite(v) ? {rel, v} : null;
+}
+/** La lista de movimientos de una tarjeta con uno más (la diferencia se calcula con el saldo de antes y el de ahora). */
+function conMovimiento(t, antes, nuevo, nota) {
+  const lista = Array.isArray(t && t.movimientos) ? t.movimientos.slice() : [];
+  const dif = Math.round((nuevo - (typeof antes === "number" ? antes : 0)) * 100) / 100;
+  if (dif !== 0 || typeof antes !== "number") lista.push({t: Date.now(), d: dif, s: nuevo, n: (nota || "").trim().slice(0, 60)});
+  return lista.slice(-500);
+}
 async function aplicarSaldo(restar) {
-  const v = leerNumero($("#saldoimp").value);
-  if (!isFinite(v)) { avisar(tr("importe_mal")); $("#saldoimp").focus(); return; }
-  let nuevo = restar ? Math.round((saldoT.saldo - v) * 100) / 100 : Math.round(v * 100) / 100;
+  const imp = leerImporte($("#saldoimp").value);
+  if (!imp) { avisar(tr("importe_mal")); $("#saldoimp").focus(); return; }
+  const tiene = tieneSaldo(saldoT);
+  const base = tiene ? saldoT.saldo : 0;
+  let nuevo;
+  if (restar || imp.rel === -1) nuevo = base - imp.v;           // «Restar» o «−3,20»
+  else if (imp.rel === 1) nuevo = base + imp.v;                 // «+5»
+  else nuevo = imp.v;                                           // total nuevo
+  nuevo = Math.round(nuevo * 100) / 100;
   const cero = nuevo < 0;
   if (cero) nuevo = 0;   // no baja de 0
-  const unidad = tieneSaldo(saldoT) ? saldoT.saldoUnidad : saldoUni;
+  const unidad = tiene ? saldoT.saldoUnidad : saldoUni;
   try {
-    await api("/cartera/guardar", "POST", {id: saldoT.id, saldo: nuevo, saldoUnidad: unidad});
+    await api("/cartera/guardar", "POST", {id: saldoT.id, saldo: nuevo, saldoUnidad: unidad,
+      movimientos: conMovimiento(saldoT, tiene ? saldoT.saldo : undefined, nuevo, $("#saldonota").value)});
     cerrarSaldo();
     await cargar();
     if (actual) { const n = datos.tarjetas.find(x => x.id === actual.id); if (n) { actual = n; pintarVer(); } }
@@ -247,6 +269,45 @@ $("#saldouni").addEventListener("click", e => {
 $("#saldorestar").onclick = () => aplicarSaldo(true);
 $("#saldoponer").onclick = () => aplicarSaldo(false);
 $("#saldocancelar").onclick = cerrarSaldo;
+
+// ---------------------------------------------------------------- movimientos del saldo
+
+let movT = null;   // tarjeta cuyo historial se enseña
+const movsDe = t => Array.isArray(t.movimientos) ? t.movimientos : [];
+function pintarMov() {
+  const l = movsDe(movT);
+  $("#movvaciar").hidden = !l.length;
+  $("#movlista").innerHTML = l.length ? l.map((m, i) => {
+    let cuando = ""; try { cuando = new Date(m.t).toLocaleString(navigator.language || IDIOMA, {dateStyle: "short", timeStyle: "short"}); } catch (e) { cuando = new Date(m.t).toISOString().slice(0, 16); }
+    const signo = m.d >= 0 ? "+" : "−", cls = m.d >= 0 ? "mas" : "menos";
+    return `<div class="mov"><div class="mi"><div class="md ${cls}">${signo}${esc(textoSaldo(Math.abs(m.d), movT.saldoUnidad).replace(/^-/, ""))}</div>` +
+      `<div class="mf">${esc(cuando)} · ${esc(tr("mov_saldo", textoSaldo(m.s, movT.saldoUnidad)))}</div>` +
+      (m.n ? `<div class="mn">${esc(m.n)}</div>` : "") + `</div><button type="button" data-i="${i}" aria-label="${esc(tr("borrar"))}">✕</button></div>`;
+  }).reverse().join("") : `<p class="movvacio">${esc(tr("mov_ninguno"))}</p>`;
+}
+function abrirMov(t) { movT = t; pintarMov(); $("#movdlg").hidden = false; }
+function cerrarMov() { $("#movdlg").hidden = true; movT = null; }
+async function guardarMovs(lista) {
+  try {
+    await api("/cartera/guardar", "POST", {id: movT.id, movimientos: lista});
+    await cargar();
+    const n = datos.tarjetas.find(x => x.id === movT.id);
+    if (n) { movT = n; if (actual && actual.id === n.id) actual = n; pintarMov(); }
+  } catch (e) { avisar(e.message); }
+}
+$("#movlista").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b || !movT) return;
+  if (!await preguntar(tr("mov_borrar_preg"), tr("borrar"))) return;   // borrar uno NO cambia el saldo actual
+  const l = movsDe(movT).slice(); l.splice(Number(b.dataset.i), 1);
+  guardarMovs(l);
+});
+$("#movvaciar").onclick = async () => {
+  if (!movT || !await preguntar(tr("mov_vaciar_preg"), tr("mov_vaciar"))) return;
+  guardarMovs([]);
+};
+$("#movcerrar").onclick = cerrarMov;
+$("#vmov").onclick = () => { if (actual) abrirMov(actual); };
 
 function filaHtml(t, hueco) {
   const col = t.color || "#c9d1d8";
@@ -398,6 +459,7 @@ function pintarVer() {
   const hay = t.tipo && t.tipo !== "NINGUNO" && c;
   $("#vsaldo").hidden = !(t.clase !== "entrada" && tieneSaldo(t));
   $("#vsaldo").textContent = $("#vsaldo").hidden ? "" : textoSaldo(t.saldo, t.saldoUnidad);
+  $("#vmov").hidden = $("#vsaldo").hidden;
   $("#vcodigo").hidden = !hay;
   const img = $("#vimg"), err = $("#verr");
   err.hidden = true; img.hidden = false;
@@ -586,6 +648,9 @@ async function guardar() {
     if (txt && !isFinite(v)) { avisar(tr("importe_mal")); $("#esaldov").focus(); return; }
     o.saldo = txt ? v : "";   // vacío = sin saldo
     o.saldoUnidad = ed.saldoUnidad === "puntos" ? "puntos" : "moneda";
+    const orig = datos.tarjetas.find(x => x.id === ed.id) || {};
+    if (!txt) o.movimientos = [];
+    else if (!tieneSaldo(orig) || Math.round(v * 100) !== Math.round(orig.saldo * 100)) o.movimientos = conMovimiento(orig, tieneSaldo(orig) ? orig.saldo : undefined, Math.round(v * 100) / 100, "");
   }
   if (ed.clase === "entrada") {
     const dia = $("#efecha").value, hora = $("#ehora").value;
@@ -746,6 +811,7 @@ function cerrarTodo() {
   if (!$("#dlg").hidden) cerrarDlg(false);
   $("#cont").hidden = true;
   if (!$("#saldodlg").hidden) cerrarSaldo();
+  if (!$("#movdlg").hidden) cerrarMov();
   if (!$("#editar").hidden) cerrarEditor();
   if (!$("#ajustes").hidden) cerrarAjustes();
   if (!$("#ver").hidden) cerrarVer();
@@ -807,6 +873,7 @@ window.alNativo = m => {
 window.atras = () => {
   if (!$("#dlg").hidden) { cerrarDlg(false); return true; }
   if (!$("#saldodlg").hidden) { cerrarSaldo(); return true; }
+  if (!$("#movdlg").hidden) { cerrarMov(); return true; }
   if (!$("#cont").hidden) { $("#cont").hidden = true; return true; }
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }

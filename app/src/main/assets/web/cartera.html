@@ -210,6 +210,16 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 .estrecho .flotante { padding: 0 18px; right: 10px; }
 .estrecho .dlg { padding: 10px; }
 
+/* movimientos del saldo */
+.movlista { max-height: 50vh; overflow-y: auto; margin: 0 0 14px; }
+.mov { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.mov .mi { flex: 1; min-width: 0; }
+.mov .md { font-weight: 800; font-size: 1.05rem; }
+.mov .md.mas { color: var(--verde); }
+.mov .md.menos { color: var(--rojo); }
+.mov .mf, .mov .mn { color: var(--suave); font-size: .85rem; overflow-wrap: anywhere; }
+.mov button { flex: none; width: 40px; min-height: 40px; padding: 0; color: var(--rojo); border-color: var(--rojo); }
+.movvacio { text-align: center; color: var(--suave); margin: 14px 0 !important; font-weight: 600 !important; }
 /* confirmaciones y avisos */
 .dlg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: rgba(36,31,49,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .dlg-caja { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 16px; padding: 18px; width: 100%; max-width: 420px; }
@@ -253,7 +263,7 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
       <button id="vvolver" class="txt flecha-atras" data-t="volver">Volver</button>
       <span class="grande"></span>
     </div>
-    <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p><p id="vsaldo" hidden style="font-size:.9rem;font-weight:700;margin-top:2px"></p></div>
+    <div id="vcab" class="cabcolor"><h2 id="vnombre"></h2><p id="vtipo"></p><p id="vsaldo" hidden style="font-size:.9rem;font-weight:700;margin-top:2px"></p><button id="vmov" type="button" class="txt" hidden data-t="movimientos" style="min-height:36px;padding:0;margin-top:2px;text-decoration:underline"></button></div>
     <div id="vcodigo" class="codigo"><img id="vimg" data-t-alt="cod_alt" alt="Código"><p id="verr" hidden></p></div>
     <p id="vnum" class="numero"></p>
     <div id="vinfo" class="info" hidden></div>
@@ -411,12 +421,24 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
       <button type="button" data-u="puntos" data-t="s_puntos">Puntos</button>
     </div>
     <label for="saldoimp" class="suave" data-t="importe" style="font-weight:600">Importe</label>
-    <input id="saldoimp" type="text" inputmode="decimal" autocomplete="off">
+    <input id="saldoimp" type="text" inputmode="text" autocomplete="off" data-t-placeholder="importe_ph" placeholder="12,50 · +5 · −3,20">
+    <label for="saldonota" class="suave" data-t="mov_nota_op" style="font-weight:600;margin-top:8px;display:block">Nota (opcional)</label>
+    <input id="saldonota" type="text" maxlength="60" autocomplete="off" data-t-placeholder="mov_nota_ph" placeholder="Recarga, café…">
     <div class="dlg-bots" style="margin-top:14px">
       <button id="saldorestar" data-t="restar">Restar</button>
       <button id="saldoponer" class="primario" data-t="poner">Poner</button>
     </div>
     <div class="dlg-bots uno" style="margin-top:10px"><button id="saldocancelar" data-t="cancelar">Cancelar</button></div>
+  </div>
+</div>
+<div id="movdlg" class="dlg" hidden>
+  <div class="dlg-caja">
+    <p id="movtit" data-t="movimientos">Movimientos</p>
+    <div id="movlista" class="movlista"></div>
+    <div class="dlg-bots">
+      <button id="movvaciar" class="peligro" data-t="mov_vaciar">Vaciar historial</button>
+      <button id="movcerrar" class="primario" data-t="cerrar">Cerrar</button>
+    </div>
   </div>
 </div>
 <div id="cont" class="dlg" hidden>

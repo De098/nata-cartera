@@ -109,11 +109,11 @@ object Tarjetas {
         }
 
         // saldo a mano (solo tarjetas): número >= 0; vacío = sin saldo; «saldoUnidad»: moneda o puntos
-        if (clase == "entrada") { j.remove("saldo"); j.remove("saldoUnidad") }
+        if (clase == "entrada") { j.remove("saldo"); j.remove("saldoUnidad"); j.remove("movimientos") }
         else if (e.has("saldo")) {
             val bruto = e.opt("saldo")
             val txt = if (bruto == null || bruto == JSONObject.NULL) "" else bruto.toString().trim().replace(',', '.')
-            if (txt.isEmpty()) { j.remove("saldo"); j.remove("saldoUnidad") }
+            if (txt.isEmpty()) { j.remove("saldo"); j.remove("saldoUnidad"); j.remove("movimientos") }
             else {
                 val v = txt.toDoubleOrNull()
                 if (v == null || v.isNaN() || v.isInfinite() || v < 0 || v > 1e12) throw ErrorUsuario(Nucleo.s(R.string.err_saldo))
@@ -121,6 +121,19 @@ object Tarjetas {
                 val u = e.optString("saldoUnidad", j.optString("saldoUnidad"))
                 j.put("saldoUnidad", if (u == "puntos") "puntos" else "moneda")
             }
+        }
+        // historial del saldo: [{t: instante en ms, d: diferencia, s: saldo resultante, n: nota}], el más antiguo primero; las tarjetas viejas no lo tienen
+        if (clase != "entrada" && j.has("saldo") && e.has("movimientos")) {
+            val src = e.optJSONArray("movimientos")
+            val lista = JSONArray()
+            if (src != null) for (i in maxOf(0, src.length() - 500) until src.length()) {
+                val m = src.optJSONObject(i) ?: continue
+                val t = m.optLong("t", 0L); val d = m.optDouble("d", Double.NaN); val s = m.optDouble("s", Double.NaN)
+                if (t <= 0L || d.isNaN() || d.isInfinite() || s.isNaN() || s.isInfinite()) continue
+                lista.put(JSONObject().put("t", t).put("d", Math.round(d * 100) / 100.0).put("s", Math.round(s * 100) / 100.0)
+                    .put("n", m.optString("n").trim().take(60)))
+            }
+            if (lista.length() == 0) j.remove("movimientos") else j.put("movimientos", lista)
         }
 
         val caduca = e.optString("caduca", j.optString("caduca"))
