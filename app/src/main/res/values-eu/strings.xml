@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Cartera</string>
     <string name="w_nombre_favoritas">Fijadas</string>
+    <string name="qs_nombre">Cartera</string>
     <string name="w_desc_favoritas">Tus tarjetas fijadas: pulsa una y se abre su código</string>
     <string name="w_titulo">📌 Fijadas</string>
     <string name="w_vacio">Fija tarjetas con la chincheta (📌) y saldrán aquí</string>

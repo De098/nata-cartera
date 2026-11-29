@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Nata Wallet</string>
     <string name="w_nombre_favoritas">Pinned</string>
+    <string name="qs_nombre">Wallet</string>
     <string name="w_desc_favoritas">Your pinned cards: tap one to open its code</string>
     <string name="w_titulo">📌 Pinned</string>
     <string name="w_vacio">Pin cards with the pushpin (📌) and they\'ll show up here</string>

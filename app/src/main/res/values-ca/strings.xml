@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Cartera</string>
     <string name="w_nombre_favoritas">Fixades</string>
+    <string name="qs_nombre">Cartera</string>
     <string name="w_desc_favoritas">Les targetes fixades: toca’n una per obrir-ne el codi</string>
     <string name="w_titulo">📌 Fixades</string>
     <string name="w_vacio">Fixa targetes amb la xinxeta (📌) i sortiran aquí</string>

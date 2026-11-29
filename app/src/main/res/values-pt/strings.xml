@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Porta-cartões</string>
     <string name="w_nombre_favoritas">Fixados</string>
+    <string name="qs_nombre">Carteira</string>
     <string name="w_desc_favoritas">Os seus cartões fixados: toque num para abrir o código</string>
     <string name="w_titulo">📌 Fixados</string>
     <string name="w_vacio">Fixe cartões com o pionés (📌) e aparecem aqui</string>

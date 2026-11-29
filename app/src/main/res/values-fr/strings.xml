@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Porte-cartes</string>
     <string name="w_nombre_favoritas">Épinglées</string>
+    <string name="qs_nombre">Portefeuille</string>
     <string name="w_desc_favoritas">Vos cartes épinglées : touchez-en une pour ouvrir son code</string>
     <string name="w_titulo">📌 Épinglées</string>
     <string name="w_vacio">Épinglez des cartes avec la punaise (📌) et elles apparaîtront ici</string>

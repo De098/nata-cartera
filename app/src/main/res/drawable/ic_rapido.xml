@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- icono «Cartera» del botón de los ajustes rápidos: una sola tinta (Android la tiñe), mismo dibujo que ic_mono -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:pivotX="54" android:pivotY="54" android:scaleX="1.1" android:scaleY="1.1">
+    <path android:pathData="M36,26 H66 A5,5 0 0 1 71,31 V50 M31,50 V31 A5,5 0 0 1 36,26 M38,36 H64" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M30,42 H78 A6,6 0 0 1 84,48 V76 A6,6 0 0 1 78,82 H30 A6,6 0 0 1 24,76 V48 A6,6 0 0 1 30,42 Z" android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M33,56 V72 M39,56 V72 M45,56 V72" android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"/>
+    <path android:pathData="M68,56 H84 V70 H68 A7,7 0 0 1 68,56 Z" android:fillColor="#FFFFFF"/>
+  </group>
+</vector>

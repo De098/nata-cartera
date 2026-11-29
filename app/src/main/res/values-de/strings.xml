@@ -4,6 +4,7 @@
     <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
     <string name="nombre_corto">Nata Karten</string>
     <string name="w_nombre_favoritas">Angeheftet</string>
+    <string name="qs_nombre">Wallet</string>
     <string name="w_desc_favoritas">Deine angehefteten Karten: Tippe auf eine, um ihren Code zu öffnen</string>
     <string name="w_titulo">📌 Angeheftet</string>
     <string name="w_vacio">Hefte Karten mit der Pinnnadel (📌) an, dann erscheinen sie hier</string>
