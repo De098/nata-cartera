@@ -64,6 +64,9 @@ class MainActivity : Activity() {
     private var codigoAbierto = false                   // la página enseña un código: brillo al máximo y pantalla encendida
     private var primerPlano = false
     private var tarjetaAdjunto = ""                     // a qué tarjeta va el adjunto que se está eligiendo
+    @Volatile private var claveExportar: String? = null  // contraseña de la copia, solo en memoria hasta que vuelve el selector de archivos
+    @Volatile private var pendiente: File? = null        // .zip cifrado ya copiado a la caché, esperando la contraseña
+    @Volatile private var pendienteFuera = false         // ... y si venía de otra app
 
     /** Lo que la página puede pedirle a la app. */
     private inner class Puente {
@@ -145,13 +148,25 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun anadirAcceso(id: String) = runOnUiThread { pedirAcceso(id) }
 
-        /** Ajustes → guardar una copia (el sistema pregunta dónde). */
+        /** Ajustes → exportar una copia (el sistema pregunta dónde). «clave» vacía = sin cifrar. */
         @JavascriptInterface
-        fun exportar() = runOnUiThread {
+        fun exportar(clave: String) = runOnUiThread {
+            claveExportar = clave.ifEmpty { null }
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/zip").putExtra(Intent.EXTRA_TITLE, Copia.nombreArchivo())
-            try { startActivityForResult(i, PEDIR_EXPORTAR) } catch (_: Exception) { aviso(getString(R.string.err_guardar_aqui)) }
+            try { startActivityForResult(i, PEDIR_EXPORTAR) } catch (_: Exception) { claveExportar = null; aviso(getString(R.string.err_guardar_aqui)) }
         }
+
+        /** La persona ha escrito la contraseña del archivo que estaba esperando: se reintenta la importación. */
+        @JavascriptInterface
+        fun abrirConClave(clave: String) {
+            val f = pendiente ?: return
+            thread(name = "archivos") { importarArchivo(f, pendienteFuera, clave) }
+        }
+
+        /** Ha cancelado la ventana de la contraseña: se borra el archivo temporal. */
+        @JavascriptInterface
+        fun cancelarClave() { descartarPendiente() }
 
         /** Ajustes → importar de otras apps (Catima, Loyalty Card Keychain, Wallet, CSV): cualquier archivo; el formato se detecta por el contenido. */
         @JavascriptInterface
@@ -319,8 +334,15 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Borra el archivo cifrado que esperaba contraseña, si lo hay. */
+    private fun descartarPendiente() {
+        pendiente?.delete()
+        pendiente = null
+    }
+
     /** Copia el archivo a la caché (con tope de tamaño), lo importa y se lo cuenta a la página. «fuera»: vino de otra app. */
     private fun importarDe(uri: Uri, fuera: Boolean) {
+        descartarPendiente()
         val tmp = File(cacheDir, "importar.tmp")
         try {
             contentResolver.openInputStream(uri)!!.use { entrada ->
@@ -337,18 +359,41 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            val r = Importar.archivo(tmp, abrirSiUna = fuera)
+        } catch (e: Exception) {
+            tmp.delete()
+            avisarError(e)
+            return
+        }
+        importarArchivo(tmp, fuera, null)
+    }
+
+    /**
+     * Importa el archivo de la caché y lo borra. Si va cifrado y falta la contraseña (o era mala) lo deja guardado
+     * como «pendiente» y le pide la contraseña a la página.
+     */
+    private fun importarArchivo(tmp: File, fuera: Boolean, clave: String?) {
+        try {
+            pendiente = null
+            val r = Importar.archivo(tmp, abrirSiUna = fuera, clave = clave)
+            if (r.pideClave) {
+                pendiente = tmp; pendienteFuera = fuera
+                enviar(JSONObject().put("tipo", "clave").put("msj", r.mensaje))
+                return
+            }
             Programador.ahora(this)
             val tipo = if (r.resumen && r.abrir == null) "resumen" else "aviso"
             enviar(JSONObject().put("tipo", tipo).put("msj", if (tipo == "aviso") r.mensaje.lineSequence().first() else r.mensaje))
             enviar(JSONObject().put("tipo", "recargar"))
             if (r.abrir != null) enviar(JSONObject().put("tipo", "abrir").put("id", r.abrir))
             if (r.conFechas) runOnUiThread { pedirPermisoAvisos() }
-        } catch (e: ErrorUsuario) {
-            enviar(JSONObject().put("tipo", "aviso").put("msj", e.message ?: getString(R.string.err_generico)))
-        } catch (_: Exception) {
-            enviar(JSONObject().put("tipo", "aviso").put("msj", getString(R.string.err_leer_archivo)))
-        } finally { tmp.delete() }
+        } catch (e: Exception) {
+            avisarError(e)
+        } finally { if (pendiente !== tmp) tmp.delete() }
+    }
+
+    private fun avisarError(e: Exception) {
+        val msj = if (e is ErrorUsuario) e.message ?: getString(R.string.err_generico) else getString(R.string.err_leer_archivo)
+        enviar(JSONObject().put("tipo", "aviso").put("msj", msj))
     }
 
     /** Manda un mensaje a la página (window.alNativo); si aún no ha cargado, espera. */
@@ -458,6 +503,9 @@ class MainActivity : Activity() {
             } else datos?.getStringExtra("error")?.let { aviso(it) }
             return
         }
+        // la contraseña de la copia se usa una sola vez y se borra, también si se cancela el selector
+        val claveCopia = if (pedido == PEDIR_EXPORTAR) claveExportar else null
+        if (pedido == PEDIR_EXPORTAR) claveExportar = null
         val uri = datos?.data
         if (resultado != RESULT_OK || uri == null) return
         thread(name = "archivos") {
@@ -480,7 +528,7 @@ class MainActivity : Activity() {
                         enviar(msj)
                     }
                     PEDIR_EXPORTAR -> {
-                        contentResolver.openOutputStream(uri, "wt")!!.use { Copia.exportar(it) }
+                        contentResolver.openOutputStream(uri, "wt")!!.use { Copia.exportar(it, claveCopia, cacheDir) }
                         enviar(JSONObject().put("tipo", "aviso").put("msj", getString(R.string.msj_copia_guardada)))
                     }
                     PEDIR_IMPORTAR, PEDIR_OTRAS -> importarDe(uri, false)

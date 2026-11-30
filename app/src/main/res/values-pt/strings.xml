@@ -43,8 +43,8 @@
     <string name="err_no_imagen">O ficheiro não é uma imagem nem um PDF</string>
     <string name="err_copia_nueva">Esta cópia foi feita numa versão mais recente da app. Atualize a app primeiro.</string>
     <string name="copia_vacia">A cópia não tinha nada de novo</string>
-    <string name="msj_copia_guardada">Cópia guardada</string>
-    <string name="err_cifrado">O ficheiro está protegido por palavra-passe (o Catima pode exportar assim) e o Porta-cartões não o consegue abrir. No Catima, exporte de novo a cópia sem palavra-passe e importe-a aqui.</string>
+    <string name="msj_copia_guardada">Exportado</string>
+    <string name="err_clave_mala">Palavra-passe incorreta</string>
     <string name="err_no_reconozco">Não reconheço este ficheiro. Consigo importar cópias do Porta-cartões e do Catima (.zip ou .csv), o CSV do Loyalty Card Keychain, passes do Apple Wallet (.pkpass ou .pkpasses) e qualquer .csv com linha de cabeçalho.</string>
     <string name="err_importar_enorme">O ficheiro é demasiado grande para ser uma lista de cartões.</string>
     <string name="err_zip">O ficheiro ZIP está danificado ou não pode ser aberto.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">O seu ecrã principal não suporta atalhos</string>
     <string name="err_acceso">Não foi possível adicionar o atalho</string>
     <string name="msj_sin_codigo">Não foi encontrado nenhum código na imagem</string>
-    <string name="err_guardar_copia">Não foi possível guardar a cópia</string>
+    <string name="err_guardar_copia">Não foi possível exportar</string>
     <string name="err_adjuntar">Não foi possível anexar o ficheiro</string>
     <string name="err_sin_lector">Nenhuma app instalada consegue abrir este ficheiro</string>
     <string name="err_leer_imagen">Não foi possível ler a imagem</string>

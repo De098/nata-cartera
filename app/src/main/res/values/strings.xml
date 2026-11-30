@@ -43,8 +43,8 @@
     <string name="err_no_imagen">That file isn\'t an image or a PDF</string>
     <string name="err_copia_nueva">That backup was made by a newer version of the app. Update the app first.</string>
     <string name="copia_vacia">There was nothing new in that backup</string>
-    <string name="msj_copia_guardada">Backup saved</string>
-    <string name="err_cifrado">That file is password-protected (Catima can export like that) and Cardholder can\'t open it. In Catima, export the backup again without a password, then import it here.</string>
+    <string name="msj_copia_guardada">Exported</string>
+    <string name="err_clave_mala">Wrong password</string>
     <string name="err_no_reconozco">I don\'t recognise that file. I can import Cardholder and Catima backups (.zip or .csv), the Loyalty Card Keychain CSV, Apple Wallet passes (.pkpass or .pkpasses) and any .csv with a header row.</string>
     <string name="err_importar_enorme">That file is too big to be a list of cards.</string>
     <string name="err_zip">That ZIP file is damaged or can\'t be opened.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">Your home screen doesn\'t support shortcuts</string>
     <string name="err_acceso">Couldn\'t add the shortcut</string>
     <string name="msj_sin_codigo">No code found in that image</string>
-    <string name="err_guardar_copia">Couldn\'t save the backup</string>
+    <string name="err_guardar_copia">Couldn\'t export the backup</string>
     <string name="err_adjuntar">Couldn\'t attach that file</string>
     <string name="err_sin_lector">No app installed can open this file</string>
     <string name="err_leer_imagen">Couldn\'t read that image</string>

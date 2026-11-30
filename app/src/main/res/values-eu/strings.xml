@@ -43,8 +43,8 @@
     <string name="err_no_imagen">Ese archivo no es una imagen ni un PDF</string>
     <string name="err_copia_nueva">Esa copia es de una versión más nueva de la app: actualízala primero</string>
     <string name="copia_vacia">La copia no tenía nada nuevo</string>
-    <string name="msj_copia_guardada">Copia guardada</string>
-    <string name="err_cifrado">Ese archivo está cifrado con contraseña (Catima permite exportar así) y Cartera no puede abrirlo. En Catima, vuelve a exportar la copia sin escribir contraseña y entonces impórtala aquí.</string>
+    <string name="msj_copia_guardada">Exportado</string>
+    <string name="err_clave_mala">Contraseña incorrecta</string>
     <string name="err_no_reconozco">No reconozco ese archivo. Puedo importar copias de Cartera y de Catima (.zip o .csv), el CSV de Loyalty Card Keychain, pases de Apple Wallet (.pkpass o .pkpasses) y cualquier .csv con una fila de cabecera.</string>
     <string name="err_importar_enorme">Ese archivo es demasiado grande para ser una lista de tarjetas.</string>
     <string name="err_zip">Ese archivo ZIP está dañado o no se puede abrir.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">Tu pantalla de inicio no permite añadir accesos directos</string>
     <string name="err_acceso">No se ha podido añadir el acceso directo</string>
     <string name="msj_sin_codigo">No se ha encontrado ningún código en esa imagen</string>
-    <string name="err_guardar_copia">No se ha podido guardar la copia</string>
+    <string name="err_guardar_copia">No se ha podido exportar</string>
     <string name="err_adjuntar">No se ha podido adjuntar ese archivo</string>
     <string name="err_sin_lector">No hay ninguna app instalada que abra este archivo</string>
     <string name="err_leer_imagen">No se ha podido leer esa imagen</string>

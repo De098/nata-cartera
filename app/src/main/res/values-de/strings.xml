@@ -43,8 +43,8 @@
     <string name="err_no_imagen">Die Datei ist weder ein Bild noch ein PDF</string>
     <string name="err_copia_nueva">Diese Sicherung stammt aus einer neueren App-Version. Aktualisiere zuerst die App.</string>
     <string name="copia_vacia">In der Sicherung war nichts Neues</string>
-    <string name="msj_copia_guardada">Sicherung gespeichert</string>
-    <string name="err_cifrado">Die Datei ist passwortgeschützt (Catima kann so exportieren), und Meine Karten kann sie nicht öffnen. Exportiere die Sicherung in Catima noch einmal ohne Passwort und importiere sie dann hier.</string>
+    <string name="msj_copia_guardada">Exportiert</string>
+    <string name="err_clave_mala">Falsches Passwort</string>
     <string name="err_no_reconozco">Diese Datei kenne ich nicht. Importieren kann ich Sicherungen von Meine Karten und Catima (.zip oder .csv), die CSV von Loyalty Card Keychain, Apple-Wallet-Pässe (.pkpass oder .pkpasses) und jede .csv mit Kopfzeile.</string>
     <string name="err_importar_enorme">Die Datei ist zu groß für eine Kartenliste.</string>
     <string name="err_zip">Die ZIP-Datei ist beschädigt oder lässt sich nicht öffnen.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">Dein Startbildschirm unterstützt keine Verknüpfungen</string>
     <string name="err_acceso">Die Verknüpfung konnte nicht hinzugefügt werden</string>
     <string name="msj_sin_codigo">Im Bild wurde kein Code gefunden</string>
-    <string name="err_guardar_copia">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="err_guardar_copia">Der Export ist fehlgeschlagen</string>
     <string name="err_adjuntar">Die Datei konnte nicht angehängt werden</string>
     <string name="err_sin_lector">Keine installierte App kann diese Datei öffnen</string>
     <string name="err_leer_imagen">Das Bild konnte nicht gelesen werden</string>

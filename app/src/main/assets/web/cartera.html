@@ -51,7 +51,7 @@ button.peligro { color: var(--rojo); border-color: var(--rojo); }
 button.primario.peligro { background: var(--rojo); color: #fff; border-color: var(--rojo); }
 button.txt { background: none; border: 0; min-height: 44px; padding: 0 8px; color: var(--acento); font-size: 1.05rem; }
 button.icono { width: 48px; flex: none; padding: 0; font-size: 1.5rem; }
-input[type=text], input[type=search], input[type=date], input[type=time], select, textarea {
+input[type=text], input[type=password], input[type=search], input[type=date], input[type=time], select, textarea {
   width: 100%; min-height: 48px; padding: 8px 12px; background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 12px; }
 textarea { min-height: 88px; resize: vertical; }
 /* la lupa dentro del buscador, la misma que en Notas de Recordatorios (ICO.lupa) */
@@ -212,7 +212,13 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 #ajustes .aviso-permiso { margin: 12px 0; }
 #ajustes .aacerca-nom { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 #ajustes .afila-acerca { margin-top: 18px; }
-#acercadlg { z-index: 40; }
+#acercadlg, #expdlg, #clavedlg { z-index: 40; }
+/* ventanas centradas de exportar y de pedir contraseña (mismo estilo que «Acerca de») */
+#expdlg .dlg-caja, #clavedlg .dlg-caja { max-width: 380px; border: 0; padding: 22px 20px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.dlg-tit { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; }
+.dlg-caja input[type=password] { margin-top: 10px; }
+.dlg-caja p.dlg-nota { margin: 10px 0 0; font-size: .85rem; font-weight: 400; color: var(--suave); }
+.dlg-caja .dlg-bots.sep { margin-top: 16px; }
 #acercadlg .acerca-caja { max-width: 380px; border: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: 26px 20px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 #acercadlg .acerca-logo { width: 72px; height: 82px; margin-bottom: 10px; }
@@ -462,13 +468,13 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
       <h3 class="asec"><span class="aico" id="ajic2"></span><span data-t="aj_copias_t">Copias e importación</span></h3>
       <div class="agrupo">
         <div class="acampo col"><span data-t="aj_copia_t">Copia de seguridad</span>
-          <p class="anota" data-t="aj_copia_p">Guarda todo (tarjetas, entradas y sus adjuntos) en un archivo .zip, o recupéralo. Al recuperar no se borra nada.</p></div>
-        <button type="button" class="acampo aboton" id="ajexportar"><span data-t="aj_guardar_copia">Guardar copia</span><em></em></button>
+          <p class="anota" data-t="aj_copia_p">Exporta todo (tarjetas, entradas y sus adjuntos) a un archivo .zip, con contraseña si quieres, o recupéralo. Al recuperar no se borra nada.</p></div>
+        <button type="button" class="acampo aboton" id="ajexportar"><span data-t="aj_guardar_copia">Exportar</span><em></em></button>
         <button type="button" class="acampo aboton" id="ajimportar"><span data-t="aj_recuperar_copia">Recuperar copia</span><em></em></button>
         <div class="acampo col"><span data-t="aj_importar_t">Importar de otras apps</span>
           <p class="anota" data-t="aj_importar_p">Trae tus tarjetas de otra app. El formato se reconoce solo, mirando el archivo por dentro.</p></div>
         <button type="button" class="acampo aboton" id="ajotras"><span data-t="aj_importar_b">Importar…</span><em></em></button>
-        <p class="anota" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
+        <p class="anota" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
       </div>
       <!-- «Acerca de» va aparte: aquí solo la fila; al tocarla se abre su propia ventana (30-nov, D) -->
       <div class="agrupo afila-acerca">
@@ -490,6 +496,27 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
     <a class="acerca-codigo" href="https://github.com/De098/nata-cartera"><span data-t="codigo">Código</span>&nbsp;·&nbsp;GitHub</a>
     <a class="acerca-firma" href="https://github.com/De098"><span data-t="firma">Hecho por</span>&nbsp;<b>De098</b></a>
     <div class="dlg-bots uno"><button id="acercacerrar" class="primario" data-t="cerrar">Cerrar</button></div>
+  </div>
+</div>
+<!-- exportar: pregunta si se protege la copia con contraseña -->
+<div id="expdlg" class="dlg" hidden>
+  <div class="dlg-caja" role="dialog" aria-modal="true">
+    <h2 class="dlg-tit" data-t="aj_guardar_copia">Exportar</h2>
+    <label class="calarma"><span data-t="exp_proteger">Proteger con contraseña</span><input type="checkbox" id="expsw"></label>
+    <div id="expcampos" hidden>
+      <input type="password" id="expc1" autocomplete="new-password" data-t-placeholder="exp_clave" placeholder="Contraseña">
+      <input type="password" id="expc2" autocomplete="new-password" data-t-placeholder="exp_repite" placeholder="Repítela">
+      <p class="dlg-nota" data-t="exp_aviso">Si la olvidas, no se podrá abrir la copia.</p>
+    </div>
+    <div class="dlg-bots sep"><button id="expno" data-t="cancelar">Cancelar</button><button id="expsi" class="primario" data-t="exp_boton">Exportar</button></div>
+  </div>
+</div>
+<!-- un .zip con contraseña (de Cartera o de Catima): se pide para abrirlo -->
+<div id="clavedlg" class="dlg" hidden>
+  <div class="dlg-caja" role="dialog" aria-modal="true">
+    <h2 class="dlg-tit" data-t="clave_titulo">Este archivo tiene contraseña</h2>
+    <input type="password" id="clavec" autocomplete="off" data-t-placeholder="exp_clave" placeholder="Contraseña">
+    <div class="dlg-bots sep"><button id="claveno" data-t="cancelar">Cancelar</button><button id="clavesi" class="primario" data-t="clave_abrir">Abrir</button></div>
   </div>
 </div>
 <div id="dlg" class="dlg" hidden>

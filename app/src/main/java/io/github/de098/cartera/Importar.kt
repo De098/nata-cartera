@@ -8,7 +8,8 @@ import java.io.RandomAccessFile
 import java.util.zip.ZipFile
 
 /** Lo que se le cuenta a la persona al terminar. «resumen» = varias líneas (se enseñan en una ventana, no en un aviso corto). */
-class Resultado(val mensaje: String, val resumen: Boolean = false, val abrir: String? = null, val conFechas: Boolean = false)
+class Resultado(val mensaje: String, val resumen: Boolean = false, val abrir: String? = null, val conFechas: Boolean = false,
+    val pideClave: Boolean = false)   // el .zip va cifrado: hay que pedir la contraseña (el mensaje, si lo hay, dice que la anterior era mala)
 
 /** Una imagen que acompaña a una tarjeta importada (se guarda como adjunto). */
 class Imagen(val nombre: String, val rol: String, val ext: String, val abrir: () -> InputStream)
@@ -107,16 +108,17 @@ class Lote(var origen: String) {
  * Importar de otras apps: se mira el CONTENIDO del archivo, nunca su nombre.
  *   .zip con catima.csv → Catima · con copia.json de Cartera → copia propia · con pass.json → pase .pkpass ·
  *   con varios .pkpass → .pkpasses · texto con cabecera → CSV (Catima antiguo, Loyalty Card Keychain o genérico).
- * Un .zip cifrado con contraseña (Catima permite exportar así) no se puede abrir sin librerías externas: se avisa.
+ * Un .zip cifrado con contraseña (el de Cartera o el de Catima) se descifra con [ZipAes] a un .zip plano temporal y se importa ese;
+ * si falta la contraseña, el [Resultado] sale con pideClave.
  */
 object Importar {
     private const val MAX_TEXTO = 50L * 1024 * 1024
 
     @Synchronized
-    fun archivo(f: File, abrirSiUna: Boolean = false): Resultado {
+    fun archivo(f: File, abrirSiUna: Boolean = false, clave: String? = null): Resultado {
         val cab = ByteArray(4096)
         val n = f.inputStream().use { it.read(cab).coerceAtLeast(0) }
-        if (n >= 4 && cab[0] == 'P'.code.toByte() && cab[1] == 'K'.code.toByte() && (cab[2].toInt() == 3 || cab[2].toInt() == 5)) return zip(f, abrirSiUna)
+        if (n >= 4 && cab[0] == 'P'.code.toByte() && cab[1] == 'K'.code.toByte() && (cab[2].toInt() == 3 || cab[2].toInt() == 5)) return zip(f, abrirSiUna, clave)
         if ((0 until n).any { cab[it].toInt() == 0 } && !(n >= 2 && (cab[0] == 0xFF.toByte() || cab[0] == 0xFE.toByte())))
             return Resultado(noReconozco())
         if (f.length() > MAX_TEXTO) return Resultado(Nucleo.s(R.string.err_importar_enorme))
@@ -132,8 +134,17 @@ object Importar {
         return if (error != null) Resultado(error) else lote.resultado()
     }
 
-    private fun zip(f: File, abrirSiUna: Boolean): Resultado {
-        if (zipCifrado(f)) return Resultado(Nucleo.s(R.string.err_cifrado))
+    private fun zip(f: File, abrirSiUna: Boolean, clave: String?): Resultado {
+        if (zipCifrado(f)) {
+            if (clave.isNullOrEmpty()) return Resultado("", pideClave = true)
+            val plano = File(f.parentFile, f.name + ".plano")
+            try {
+                try { ZipAes.descifrarACopiaPlana(f, clave, plano) }
+                catch (_: ClaveIncorrecta) { return Resultado(Nucleo.s(R.string.err_clave_mala), pideClave = true) }
+                catch (_: Exception) { return Resultado(Nucleo.s(R.string.err_zip)) }
+                return zip(plano, abrirSiUna, null)
+            } finally { plano.delete() }
+        }
         val z = try { ZipFile(f) } catch (_: Exception) { return Resultado(Nucleo.s(R.string.err_zip)) }
         z.use {
             val nombres = z.entries().asSequence().map { it.name }.toList()

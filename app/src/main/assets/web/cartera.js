@@ -979,10 +979,54 @@ document.addEventListener("click", ev => {
 $("#ajvolver").onclick = cerrarAjustes;
 $("#ajustes").addEventListener("click", e => { if (e.target === $("#ajustes")) cerrarAjustes(); });   // tocar fuera la cierra
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || $("#ajustes").hidden || !$("#dlg").hidden) return;
+  if (e.key !== "Escape" || $("#ajustes").hidden || !$("#dlg").hidden || !$("#expdlg").hidden || !$("#clavedlg").hidden) return;
   if (!$("#acercadlg").hidden) cerrarAcerca(); else cerrarAjustes();
 });
-$("#ajexportar").onclick = () => { if (puente) puente.exportar(); else avisar(tr("solo_app")); };
+// exportar: primero se pregunta si se protege con contraseña; la contraseña solo viaja a la app, no se guarda aquí
+function abrirExportar() {
+  $("#expsw").checked = false; $("#expcampos").hidden = true;
+  $("#expc1").value = ""; $("#expc2").value = "";
+  $("#expdlg").hidden = false;
+}
+function cerrarExportar() { $("#expdlg").hidden = true; $("#expc1").value = ""; $("#expc2").value = ""; }
+$("#ajexportar").onclick = () => { if (puente) abrirExportar(); else avisar(tr("solo_app")); };
+$("#expsw").onchange = () => { $("#expcampos").hidden = !$("#expsw").checked; if ($("#expsw").checked) $("#expc1").focus(); };
+$("#expno").onclick = cerrarExportar;
+$("#expdlg").addEventListener("click", e => { if (e.target === $("#expdlg")) cerrarExportar(); });   // tocar fuera la cierra
+$("#expsi").onclick = () => {
+  let clave = "";
+  if ($("#expsw").checked) {
+    clave = $("#expc1").value;
+    if (!clave) { avisar(tr("exp_vacia")); return; }
+    if (clave !== $("#expc2").value) { avisar(tr("exp_no_coinciden")); return; }
+  }
+  cerrarExportar();
+  puente.exportar(clave);
+};
+// un .zip con contraseña: la app guarda el archivo y aquí se pide; «msj» no vacío = la anterior era incorrecta
+function pedirClave(msj) {
+  $("#clavec").value = "";
+  $("#clavedlg").hidden = false;
+  if (msj) avisar(msj);
+  $("#clavec").focus();
+}
+function cerrarClave(cancelar) {
+  $("#clavedlg").hidden = true; $("#clavec").value = "";
+  if (cancelar && puente) puente.cancelarClave();
+}
+$("#claveno").onclick = () => cerrarClave(true);
+$("#clavedlg").addEventListener("click", e => { if (e.target === $("#clavedlg")) cerrarClave(true); });
+$("#clavesi").onclick = () => {
+  const c = $("#clavec").value;
+  if (!c) { avisar(tr("exp_vacia")); return; }
+  cerrarClave(false);
+  puente.abrirConClave(c);
+};
+$("#clavec").addEventListener("keydown", e => { if (e.key === "Enter") $("#clavesi").click(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!$("#clavedlg").hidden) cerrarClave(true); else if (!$("#expdlg").hidden) cerrarExportar();
+});
 $("#ajotras").onclick = () => { if (puente) puente.importarOtras(); else avisar(tr("solo_app")); };
 $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr("solo_app")); };
 
@@ -1040,6 +1084,8 @@ window.alNativo = m => {
     avisar(m.msj);
   } else if (m.tipo === "resumen") {
     informar(m.msj);
+  } else if (m.tipo === "clave") {
+    pedirClave(m.msj);
   } else if (m.tipo === "avisos") {
     avisosOk = !!m.activos;
     pintarAvisosMal();
@@ -1053,6 +1099,8 @@ window.alNativo = m => {
 /** Botón atrás de Android: cierra lo último que se abrió. Devuelve true si había algo que cerrar. */
 window.atras = () => {
   if (!$("#dlg").hidden) { cerrarDlg(false); return true; }
+  if (!$("#clavedlg").hidden) { cerrarClave(true); return true; }
+  if (!$("#expdlg").hidden) { cerrarExportar(); return true; }
   if (!$("#saldodlg").hidden) { cerrarSaldo(); return true; }
   if (!$("#movdlg").hidden) { cerrarMov(); return true; }
   if (!$("#cont").hidden) { $("#cont").hidden = true; return true; }

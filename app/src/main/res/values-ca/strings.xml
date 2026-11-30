@@ -43,8 +43,8 @@
     <string name="err_no_imagen">El fitxer no és ni una imatge ni un PDF</string>
     <string name="err_copia_nueva">Aquesta còpia és d’una versió més nova de l’app. Actualitza-la primer.</string>
     <string name="copia_vacia">La còpia no tenia res de nou</string>
-    <string name="msj_copia_guardada">Còpia desada</string>
-    <string name="err_cifrado">El fitxer està protegit amb contrasenya (Catima pot exportar així) i Cartera no el pot obrir. A Catima, torna a exportar la còpia sense contrasenya i importa-la aquí.</string>
+    <string name="msj_copia_guardada">Exportat</string>
+    <string name="err_clave_mala">Contrasenya incorrecta</string>
     <string name="err_no_reconozco">No reconec aquest fitxer. Puc importar còpies de Cartera i de Catima (.zip o .csv), el CSV de Loyalty Card Keychain, passis d’Apple Wallet (.pkpass o .pkpasses) i qualsevol .csv amb fila de capçalera.</string>
     <string name="err_importar_enorme">El fitxer és massa gran per ser una llista de targetes.</string>
     <string name="err_zip">El fitxer ZIP està malmès o no es pot obrir.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">La pantalla d’inici no admet dreceres</string>
     <string name="err_acceso">No s’ha pogut afegir la drecera</string>
     <string name="msj_sin_codigo">No s’ha trobat cap codi a la imatge</string>
-    <string name="err_guardar_copia">No s’ha pogut desar la còpia</string>
+    <string name="err_guardar_copia">No s’ha pogut exportar</string>
     <string name="err_adjuntar">No s’ha pogut adjuntar el fitxer</string>
     <string name="err_sin_lector">No hay ninguna app instalada que abra este archivo</string>
     <string name="err_leer_imagen">No s’ha pogut llegir la imatge</string>

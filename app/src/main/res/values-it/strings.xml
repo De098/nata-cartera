@@ -43,8 +43,8 @@
     <string name="err_no_imagen">Il file non è né un’immagine né un PDF</string>
     <string name="err_copia_nueva">Questo backup è stato creato da una versione più recente dell’app. Aggiorna prima l’app.</string>
     <string name="copia_vacia">Nel backup non c’era niente di nuovo</string>
-    <string name="msj_copia_guardada">Backup salvato</string>
-    <string name="err_cifrado">Il file è protetto da password (Catima può esportare così) e Portatessere non può aprirlo. In Catima esporta di nuovo il backup senza password, poi importalo qui.</string>
+    <string name="msj_copia_guardada">Esportato</string>
+    <string name="err_clave_mala">Password errata</string>
     <string name="err_no_reconozco">Non riconosco questo file. Posso importare backup di Portatessere e Catima (.zip o .csv), il CSV di Loyalty Card Keychain, pass di Apple Wallet (.pkpass o .pkpasses) e qualsiasi .csv con una riga di intestazione.</string>
     <string name="err_importar_enorme">Il file è troppo grande per essere un elenco di tessere.</string>
     <string name="err_zip">Il file ZIP è danneggiato o non si può aprire.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">La tua schermata Home non supporta le scorciatoie</string>
     <string name="err_acceso">Impossibile aggiungere la scorciatoia</string>
     <string name="msj_sin_codigo">Nessun codice trovato nell’immagine</string>
-    <string name="err_guardar_copia">Impossibile salvare il backup</string>
+    <string name="err_guardar_copia">Impossibile esportare</string>
     <string name="err_adjuntar">Impossibile allegare il file</string>
     <string name="err_sin_lector">Nessuna app installata può aprire questo file</string>
     <string name="err_leer_imagen">Impossibile leggere l’immagine</string>

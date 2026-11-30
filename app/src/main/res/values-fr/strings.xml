@@ -43,8 +43,8 @@
     <string name="err_no_imagen">Ce fichier n\'est ni une image ni un PDF</string>
     <string name="err_copia_nueva">Cette sauvegarde vient d\'une version plus récente de l\'appli. Mettez d\'abord l\'appli à jour.</string>
     <string name="copia_vacia">Cette sauvegarde ne contenait rien de nouveau</string>
-    <string name="msj_copia_guardada">Sauvegarde enregistrée</string>
-    <string name="err_cifrado">Ce fichier est protégé par un mot de passe (Catima peut exporter ainsi) et Porte-cartes ne peut pas l\'ouvrir. Dans Catima, exportez de nouveau la sauvegarde sans mot de passe, puis importez-la ici.</string>
+    <string name="msj_copia_guardada">Exporté</string>
+    <string name="err_clave_mala">Mot de passe incorrect</string>
     <string name="err_no_reconozco">Je ne reconnais pas ce fichier. Je peux importer les sauvegardes de Porte-cartes et de Catima (.zip ou .csv), le CSV de Loyalty Card Keychain, les pass Apple Wallet (.pkpass ou .pkpasses) et tout .csv avec une ligne d\'en-tête.</string>
     <string name="err_importar_enorme">Ce fichier est trop volumineux pour être une liste de cartes.</string>
     <string name="err_zip">Ce fichier ZIP est endommagé ou ne peut pas être ouvert.</string>
@@ -89,7 +89,7 @@
     <string name="err_acceso_no">Votre écran d\'accueil ne prend pas en charge les raccourcis</string>
     <string name="err_acceso">Impossible d\'ajouter le raccourci</string>
     <string name="msj_sin_codigo">Aucun code trouvé dans cette image</string>
-    <string name="err_guardar_copia">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="err_guardar_copia">Impossible d\'exporter</string>
     <string name="err_adjuntar">Impossible de joindre ce fichier</string>
     <string name="err_sin_lector">Aucune app installée ne peut ouvrir ce fichier</string>
     <string name="err_leer_imagen">Impossible de lire cette image</string>

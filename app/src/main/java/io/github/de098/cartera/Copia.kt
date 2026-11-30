@@ -2,6 +2,7 @@ package io.github.de098.cartera
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.OutputStream
 import java.time.LocalDateTime
@@ -26,27 +27,43 @@ object Copia {
         z.putNextEntry(ZipEntry(nombre)); z.write(t.toByteArray(Charsets.UTF_8)); z.closeEntry()
     }
 
-    /** Escribe la copia en la salida que dé el sistema (el selector de «Guardar como»). */
-    @Synchronized
-    fun exportar(salida: OutputStream) {
-        ZipOutputStream(salida).use { z ->
-            texto(z, "copia.json", JSONObject().put("app", APP).put("formato", 1)
-                .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
-            texto(z, "ajustes.json", Nucleo.ajustes().toString(1))
-            texto(z, "viajes.json", Viajes.todos().toString(1))
-            Nucleo.tarjetas.listFiles()?.sortedBy { it.name }?.forEach { f ->
-                if (f.isFile && f.name.endsWith(".json") && !f.name.startsWith(".")) texto(z, "tarjetas/${f.name}", f.readText())
+    /** Todo lo que lleva la copia, generado una sola vez: lo usan tanto el .zip normal como el cifrado. */
+    private fun entradasCopia(): List<EntradaZip> {
+        val l = ArrayList<EntradaZip>()
+        fun txt(nombre: String, t: String) { val b = t.toByteArray(Charsets.UTF_8); l.add(EntradaZip(nombre) { ByteArrayInputStream(b) }) }
+        txt("copia.json", JSONObject().put("app", APP).put("formato", 1)
+            .put("fecha", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))).toString(1))
+        txt("ajustes.json", Nucleo.ajustes().toString(1))
+        txt("viajes.json", Viajes.todos().toString(1))
+        Nucleo.tarjetas.listFiles()?.sortedBy { it.name }?.forEach { f ->
+            if (f.isFile && f.name.endsWith(".json") && !f.name.startsWith(".")) txt("tarjetas/${f.name}", f.readText())
+        }
+        Nucleo.adjuntos.listFiles()?.sortedBy { it.name }?.forEach { d ->
+            if (!d.isDirectory || !Nucleo.ID.matches(d.name)) return@forEach
+            d.listFiles()?.sortedBy { it.name }?.forEach { f ->
+                if (f.isFile && Nucleo.ADJUNTO.matches(f.name)) l.add(EntradaZip("adjuntos/${d.name}/${f.name}") { f.inputStream() })
             }
-            Nucleo.adjuntos.listFiles()?.sortedBy { it.name }?.forEach { d ->
-                if (!d.isDirectory || !Nucleo.ID.matches(d.name)) return@forEach
-                d.listFiles()?.sortedBy { it.name }?.forEach { f ->
-                    if (f.isFile && Nucleo.ADJUNTO.matches(f.name)) {
-                        z.putNextEntry(ZipEntry("adjuntos/${d.name}/${f.name}"))
-                        f.inputStream().use { it.copyTo(z) }
-                        z.closeEntry()
-                    }
+        }
+        return l
+    }
+
+    /**
+     * Escribe la copia en la salida que dé el sistema (el selector de «Guardar como»). Con [clave] va cifrada (.zip con
+     * AES-256 de WinZip, ver [ZipAes]); [cache] es donde se dejan los temporales de ese caso.
+     */
+    @Synchronized
+    fun exportar(salida: OutputStream, clave: String?, cache: File) {
+        val entradas = entradasCopia()
+        if (clave.isNullOrEmpty()) {
+            ZipOutputStream(salida).use { z ->
+                for (e in entradas) {
+                    z.putNextEntry(ZipEntry(e.nombre))
+                    e.abrir().use { it.copyTo(z) }
+                    z.closeEntry()
                 }
             }
+        } else {
+            salida.use { ZipAes.escribir(entradas, clave, it, cache) }
         }
     }
 
