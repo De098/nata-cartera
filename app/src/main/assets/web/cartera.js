@@ -63,11 +63,19 @@ async function api(ruta, metodo, cuerpo) {
 }
 
 let tTost = 0;
-function avisar(msj) {
+/** Aviso abajo. Con «accion» ({texto, fn}) lleva un botón (p. ej. «Deshacer») y dura un poco más. */
+function avisar(msj, accion) {
   const t = $("#toast");
   t.textContent = msj; t.hidden = false;
+  if (accion) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = accion.texto;
+    b.style.cssText = "margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:#fff;border:2px solid #fff;border-radius:8px;font-weight:700";
+    b.addEventListener("click", () => { t.hidden = true; clearTimeout(tTost); accion.fn(); });
+    t.appendChild(b);
+  }
   clearTimeout(tTost);
-  tTost = setTimeout(() => { t.hidden = true; }, 4500);
+  tTost = setTimeout(() => { t.hidden = true; }, accion ? 9000 : 4500);
 }
 
 let resolverDlg = null;
@@ -581,6 +589,40 @@ function abrirVer(id) {
   bloquear();
   if (puente) puente.pantallaCodigo(true);   // brillo al máximo y pantalla encendida mientras se ve
   api("/cartera/usar", "POST", id).catch(() => {});
+  cobrarAlVer(t);
+}
+
+const ESPERA_COBRO = 45 * 60 * 1000;   // como un transbordo: dentro de este margen no se vuelve a cobrar
+/** Tarjeta con «Restar al enseñar el código» (p. ej. el bus): al abrir su código resta el precio y deja deshacer. */
+async function cobrarAlVer(t) {
+  if (t.clase === "entrada" || t.archivada || !tieneSaldo(t)) return;
+  const precio = Number(t.cobro);
+  if (!(precio > 0)) return;
+  if (t.cobroUlt && Date.now() - t.cobroUlt < ESPERA_COBRO) return;
+  const antes = t.saldo, movAntes = Array.isArray(t.movimientos) ? t.movimientos : [], ultAntes = t.cobroUlt || 0;
+  let nuevo = Math.round((antes - precio) * 100) / 100;
+  const corto = nuevo < 0;
+  if (corto) nuevo = 0;   // el saldo no baja de 0 (la app lo exige al guardar)
+  try {
+    await api("/cartera/guardar", "POST", {id: t.id, saldo: nuevo, saldoUnidad: t.saldoUnidad, cobroUlt: Date.now(),
+      movimientos: conMovimiento(t, antes, nuevo, tr("cobro_nota"))});
+    await cargar();
+    const n = datos.tarjetas.find(x => x.id === t.id);
+    if (n && actual && actual.id === n.id) { actual = n; pintarVer(); }
+    const deshacer = async () => {
+      try {
+        // devuelve el saldo y la lista de movimientos de antes (el cobro desaparece del historial) y la hora del cobro anterior
+        await api("/cartera/guardar", "POST", {id: t.id, saldo: antes, saldoUnidad: t.saldoUnidad, cobroUlt: ultAntes, movimientos: movAntes});
+        await cargar();
+        const m = datos.tarjetas.find(x => x.id === t.id);
+        if (m && actual && actual.id === m.id) { actual = m; pintarVer(); }
+        avisar(tr("cobro_deshecho"));
+      } catch (e) { avisar(e.message); }
+    };
+    const pr = textoSaldo(precio, t.saldoUnidad);
+    const msj = corto ? tr("cobro_corto") : nuevo === 0 ? tr("cobro_cero", pr) : tr("cobro_hecho", pr, textoSaldo(nuevo, t.saldoUnidad));
+    avisar(msj, {texto: tr("cobro_deshacer"), fn: deshacer});
+  } catch (e) { avisar(e.message); }
 }
 
 function cerrarVer() {
@@ -724,6 +766,7 @@ function pintarClase() {
   document.querySelectorAll("#eclase button").forEach(b => b.classList.toggle("on", b.dataset.c === ed.clase));
   $("#eevento").hidden = ed.clase !== "entrada";
   $("#esaldo").hidden = ed.clase === "entrada";
+  $("#ecobrosw").hidden = ed.clase === "entrada";
   document.querySelectorAll("#esaldouni button").forEach(b => b.classList.toggle("on", b.dataset.u === (ed.saldoUnidad === "puntos" ? "puntos" : "moneda")));
 }
 
@@ -752,6 +795,9 @@ function abrirEditor(t) {
   $("#enota").value = ed.nota || "";
   $("#esaldov").value = typeof ed.saldo === "number" ? String(ed.saldo) : "";
   $("#efav").checked = !!ed.favorita;
+  $("#ecobro").checked = Number(ed.cobro) > 0;
+  $("#ecobrov").value = Number(ed.cobro) > 0 ? String(ed.cobro) : "";
+  $("#ecobrocampo").hidden = !$("#ecobro").checked;
   $("#ecaduca").value = ed.caduca || "";
   pintarChecks($("#ecadchecks"), OPC_CADUCA, ed.caducaAvisos);
   $("#ecadavisos").hidden = !ed.caduca;
@@ -819,6 +865,7 @@ $("#enumero").addEventListener("input", () => {
   vistaPrevia();
 });
 $("#etipo").addEventListener("change", vistaPrevia);
+$("#ecobro").addEventListener("change", () => { $("#ecobrocampo").hidden = !$("#ecobro").checked; if (!$("#ecobrocampo").hidden) $("#ecobrov").focus(); });
 $("#esaldouni").addEventListener("click", e => {
   const b = e.target.closest("button[data-u]");
   if (!b) return;
@@ -863,6 +910,13 @@ async function guardar() {
     if (txt && !isFinite(v)) { avisar(tr("importe_mal")); $("#esaldov").focus(); return; }
     o.saldo = txt ? v : "";   // vacío = sin saldo
     o.saldoUnidad = ed.saldoUnidad === "puntos" ? "puntos" : "moneda";
+    // cobro automático al enseñar el código: precio > 0 y hace falta saldo; vacío = quitarlo
+    if ($("#ecobro").checked) {
+      const c = leerNumero($("#ecobrov").value.trim());
+      if (!(c > 0)) { avisar(tr("importe_mal")); $("#ecobrov").focus(); return; }
+      if (!txt) { avisar(tr("cobro_sin_saldo")); $("#esaldov").focus(); return; }
+      o.cobro = Math.round(c * 100) / 100;
+    } else o.cobro = "";
     const orig = datos.tarjetas.find(x => x.id === ed.id) || {};
     if (!txt) o.movimientos = [];
     else if (!tieneSaldo(orig) || Math.round(v * 100) !== Math.round(orig.saldo * 100)) o.movimientos = conMovimiento(orig, tieneSaldo(orig) ? orig.saldo : undefined, Math.round(v * 100) / 100, "");

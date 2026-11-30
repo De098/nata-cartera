@@ -440,6 +440,11 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
         <button type="button" data-u="moneda" data-t="s_dinero">Dinero</button>
         <button type="button" data-u="puntos" data-t="s_puntos">Puntos</button>
       </div>
+      <label class="calarma" id="ecobrosw"><span data-t="cobro_sw">Restar al enseñar el código</span><input type="checkbox" role="switch" id="ecobro"></label>
+      <div id="ecobrocampo" hidden>
+        <label for="ecobrov" data-t="cobro_precio">Precio de cada uso</label>
+        <input id="ecobrov" type="text" inputmode="decimal" autocomplete="off">
+      </div>
     </div>
     <div class="campo">
       <span class="rotulo" data-t="codigo">Código</span>

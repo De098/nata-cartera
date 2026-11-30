@@ -151,6 +151,16 @@ object Tarjetas {
             if (lista.length() == 0) j.remove("movimientos") else j.put("movimientos", lista)
         }
 
+        // cobro automático al enseñar el código: precio > 0 (vacío = quitarlo) y hora del último cobro en ms (0 = borrarla); solo con saldo
+        if (e.has("cobro")) {
+            val b = e.opt("cobro")
+            val txt = if (b == null || b == JSONObject.NULL) "" else b.toString().trim().replace(',', '.')
+            val v = txt.toDoubleOrNull()
+            if (v != null && !v.isNaN() && !v.isInfinite() && v > 0 && v <= 1e9) j.put("cobro", Math.round(v * 100) / 100.0) else j.remove("cobro")
+        }
+        if (e.has("cobroUlt")) { val u = e.optLong("cobroUlt", 0L); if (u > 0L) j.put("cobroUlt", u) else j.remove("cobroUlt") }
+        if (clase == "entrada" || !j.has("saldo") || !j.has("cobro")) { j.remove("cobro"); j.remove("cobroUlt") }
+
         val caduca = e.optString("caduca", j.optString("caduca"))
         if (caduca.isNotEmpty() && !fechaValida(caduca)) throw ErrorUsuario(Nucleo.s(R.string.err_fecha_cad))
         j.put("caduca", caduca)
