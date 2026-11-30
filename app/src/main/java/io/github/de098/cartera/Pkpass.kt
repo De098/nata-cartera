@@ -127,7 +127,7 @@ object Pkpass {
         val ds = estilo(c.optString("dateStyle")); val ts = estilo(c.optString("timeStyle"))
         if (ds != null || ts != null) {
             try {
-                val zdt: java.time.temporal.TemporalAccessor = try { java.time.OffsetDateTime.parse(v) }
+                val zdt: java.time.temporal.TemporalAccessor = try { java.time.OffsetDateTime.parse(v).atZoneSameInstant(java.time.ZoneId.systemDefault()) }
                     catch (_: Exception) { try { java.time.LocalDateTime.parse(v) } catch (_: Exception) { java.time.LocalDate.parse(v) } }
                 val f = when {
                     ds != null && ts != null && zdt.isSupported(java.time.temporal.ChronoField.HOUR_OF_DAY) -> java.time.format.DateTimeFormatter.ofLocalizedDateTime(ds, ts)
