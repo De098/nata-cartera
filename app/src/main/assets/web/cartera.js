@@ -341,13 +341,13 @@ function filaHtml(t, hueco) {
     ? `<div class="acc"><button data-rest>${esc(tr("restaurar"))}</button><button data-borrar class="peligro">${esc(tr("borrar"))}</button></div>`
     : `<button class="flecha" data-flecha aria-label="${esc(tr("opciones"))}" aria-expanded="${abierta === t.id}">▾</button>`;
   const cls = "fila" + (t.favorita && !t.archivada ? " fijada" : "") + (abierta === t.id && !t.archivada ? " abierta" : "") + (hueco ? " hueco" : "");
-  return `<div class="${cls}" data-id="${esc(t.id)}"><div class="fila-in"><div class="fila-fila" role="button" tabindex="0">` +
+  return `<div class="${cls}${sel.has(t.id) ? " sel" : ""}" data-id="${esc(t.id)}"><div class="fila-in"><div class="fila-fila" role="button" tabindex="0">` +
     `<span class="banda" style="background:${esc(col)}"></span>` +
     `<div class="cuerpo"><div class="nombre">${t.clase === "entrada" ? iconoTransp(t.transporte) : ""}${esc(t.nombre)}</div>` +
     (sub ? `<div class="sub">${esc(sub)}</div>` : "") +
     (ins.length ? `<div class="insignias">${ins.join("")}</div>` : "") + `</div>${der}</div>` +
     (t.archivada ? "" : `<div class="opciones">${opcionesHtml(t)}</div>`) + `</div>` +
-    (t.favorita && !t.archivada ? CHINCHETA : "") + `</div>`;
+    (t.favorita && !t.archivada ? CHINCHETA : "") + `<span class="chk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5,12.5 L10,17.5 L19,7"/></svg></span></div>`;
 }
 
 // ---------------------------------------------------------------- viajes (varias entradas o billetes bajo un nombre)
@@ -470,6 +470,10 @@ function pintarLista() {
     const hueco = nf > 0 && nf < el.length && i === nf - 1;
     return x.t ? filaHtml(x.t, hueco) : viajeHtml(x, hueco);
   }).join("");
+  if (selModo) {   // quita de la selección lo que ya no existe; sin ninguna, se sale del modo
+    for (const id of [...sel]) if (!datos.tarjetas.some(t => t.id === id)) sel.delete(id);
+    actualizarSel();
+  }
   const v = $("#vacio");
   v.hidden = l.length > 0;
   if (!l.length) {
@@ -1042,7 +1046,6 @@ function ocultarClaves() {
 }
 document.querySelectorAll(".pw .ojo").forEach(b => {
   b.addEventListener("mousedown", e => e.preventDefault());
-  b.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
   b.onclick = () => {
     const w = b.parentNode, i = w.querySelector("input"), ver = !w.classList.contains("ver");
     w.classList.toggle("ver", ver); i.type = ver ? "text" : "password";
@@ -1165,6 +1168,7 @@ window.alNativo = m => {
 
 /** Botón atrás de Android: cierra lo último que se abrió. Devuelve true si había algo que cerrar. */
 window.atras = () => {
+  if (selModo && $("#dlg").hidden) { salirSel(); return true; }
   if (!$("#dlg").hidden) { cerrarDlg(false); return true; }
   if (!$("#clavedlg").hidden) { cerrarClave(true); return true; }
   if (!$("#expdlg").hidden) { cerrarExportar(); return true; }
@@ -1180,6 +1184,84 @@ window.atras = () => {
   if (!$("#buscar").hidden) { cerrarBuscar(); return true; }
   return false;
 };
+
+
+// ---------------------------------------------------------------- selección múltiple en la lista del inicio
+const sel = new Set();
+let selModo = false, finLarga = false;
+function actualizarSel() {
+  if (selModo && !sel.size) { salirSel(); return; }
+  document.querySelectorAll("#lista .fila").forEach(f => f.classList.toggle("sel", sel.has(f.dataset.id)));
+  $("#selnum").textContent = tr("sel_n", sel.size);
+  const t = [...sel].map(id => datos.tarjetas.find(x => x.id === id)).filter(Boolean);
+  const rest = t.length > 0 && t.every(x => x.archivada);
+  $("#selarch").innerHTML = ICO.archivar;
+  $("#selarch").setAttribute("aria-label", tr(rest ? "restaurar" : "archivar"));
+}
+function entrarSel(id) {
+  selModo = true; abierta = null;
+  document.querySelectorAll("#lista .fila.abierta").forEach(x => x.classList.remove("abierta"));
+  document.body.classList.add("selmodo");
+  document.querySelector("#inicio > .cab:not(.selbar)").hidden = true; $("#selbar").hidden = false;
+  sel.add(id); actualizarSel();
+}
+function salirSel() {
+  selModo = false; sel.clear();
+  document.body.classList.remove("selmodo");
+  document.querySelector("#inicio > .cab:not(.selbar)").hidden = false; $("#selbar").hidden = true;
+  document.querySelectorAll("#lista .fila.sel").forEach(f => f.classList.remove("sel"));
+}
+$("#selcerrar").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#78858F" stroke-width="4" stroke-linecap="round"><line x1="12" y1="12" x2="36" y2="36"/><line x1="36" y1="12" x2="12" y2="36"/></svg>`;
+$("#selborrar").innerHTML = ICO.borrar;
+$("#selcerrar").onclick = salirSel;
+$("#seltodas").onclick = () => {
+  document.querySelectorAll("#lista .fila").forEach(f => sel.add(f.dataset.id));
+  actualizarSel();
+};
+$("#selarch").onclick = async () => {
+  const t = [...sel].map(id => datos.tarjetas.find(x => x.id === id)).filter(Boolean);
+  const rest = t.length > 0 && t.every(x => x.archivada);
+  const ids = t.filter(x => !!x.archivada === rest).map(x => x.id);
+  try {
+    await api(rest ? "/cartera/restaurar-varias" : "/cartera/archivar-varias", "POST", ids.join("\n"));
+    avisar(tr(rest ? "sel_rest_n" : "sel_arch_n", ids.length));
+    salirSel(); await cargar();
+  } catch (err) { avisar(err.message); }
+};
+$("#selborrar").onclick = async () => {
+  const ids = [...sel];
+  if (!ids.length || !(await preguntar(tr("sel_borrar_preg", ids.length), tr("borrar")))) return;
+  try { await api("/cartera/borrar-varias", "POST", ids.join("\n")); salirSel(); await cargar(); } catch (err) { avisar(err.message); }
+};
+// pulsación larga (450 ms) en una tarjeta; se cancela si el dedo se mueve más de 10 px (es un desplazamiento)
+(() => {
+  const l = $("#lista"); let tim = 0, x0 = 0, y0 = 0, fila = null;
+  const parar = () => { clearTimeout(tim); tim = 0; };
+  l.addEventListener("pointerdown", e => {
+    if (selModo || e.button > 0) return;
+    const ff = e.target.closest(".fila-fila");
+    if (!ff || e.target.closest("button")) return;
+    fila = ff.closest(".fila"); x0 = e.clientX; y0 = e.clientY;
+    parar();
+    tim = setTimeout(() => { tim = 0; finLarga = true; entrarSel(fila.dataset.id); if (navigator.vibrate) try { navigator.vibrate(20); } catch (_) {} }, 450);
+  });
+  l.addEventListener("pointermove", e => { if (tim && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) parar(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => l.addEventListener(n, parar));
+  l.addEventListener("contextmenu", e => e.preventDefault());
+  // en el modo selección tocar marca/desmarca; y el clic que sigue a la pulsación larga no abre nada
+  l.addEventListener("click", e => {
+    if (finLarga) { finLarga = false; e.stopPropagation(); e.preventDefault(); return; }
+    if (!selModo) return;
+    const f = e.target.closest(".fila");
+    e.stopPropagation(); e.preventDefault();
+    if (!f) return;
+    if (sel.has(f.dataset.id)) sel.delete(f.dataset.id); else sel.add(f.dataset.id);
+    actualizarSel();
+  }, true);
+})();
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && selModo && $("#dlg").hidden) { salirSel(); e.stopImmediatePropagation(); }
+}, true);
 
 // ---------------------------------------------------------------- arranque
 

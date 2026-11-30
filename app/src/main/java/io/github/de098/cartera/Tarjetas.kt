@@ -228,6 +228,26 @@ object Tarjetas {
         limpiarViajes()
     }
 
+    /** Borra varias tarjetas de una vez (ids separados por saltos de línea); limpia los viajes una sola vez. */
+    @Synchronized
+    fun borrarVarias(ids: String) {
+        for (id in ids.lines().map { it.trim() }.filter { Nucleo.ID.matches(it) }) {
+            archivo(id).delete()
+            File(Nucleo.adjuntos, id).deleteRecursively()
+        }
+        limpiarViajes()
+    }
+
+    /** Archiva (o restaura) varias tarjetas de una vez; ids separados por saltos de línea. */
+    @Synchronized
+    fun cambiarVarias(ids: String, archivar: Boolean) {
+        for (id in ids.lines().map { it.trim() }.filter { Nucleo.ID.matches(it) }) {
+            val j = leer(id) ?: continue
+            if (archivar) j.put("archivada", true) else { j.put("archivada", false); j.put("conservar", true) }
+            Nucleo.escribir(archivo(id), j.toString(1))
+        }
+    }
+
     @Synchronized
     private fun cambiar(id: String, cambio: (JSONObject) -> Unit) {
         val j = leer(id) ?: return
