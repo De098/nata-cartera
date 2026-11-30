@@ -218,6 +218,7 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 #ajustes h3.asec { display: flex; align-items: center; gap: 8px; margin: 16px 8px 6px; font-size: .78rem; font-weight: 800;
   color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
 #ajustes .aico { display: flex; width: 20px; height: 20px; flex: none; color: var(--acento); }
+#ajustes h3.asec .aico { align-self: flex-start; margin-top: -1px; }   /* título en dos líneas: el icono con la primera */
 #ajustes .aico svg { width: 20px; height: 20px; }
 #ajustes .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
 #ajustes .acampo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0;
@@ -268,6 +269,7 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 #acercadlg .acerca-firma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem;
   text-decoration: none; margin-bottom: 12px; }
 #acercadlg .dlg-bots { width: 100%; }
+#acercadlg #acercacerrar { min-height: 48px; border: 0; border-radius: 24px; }   /* como el «Cerrar» de Recordatorios */
 #ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
 #ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border: 0; }
 html.estrecho #ajustes .acampo { flex-wrap: wrap; }
