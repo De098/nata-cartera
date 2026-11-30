@@ -1185,6 +1185,15 @@ window.atras = () => {
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
   if (!$("#ver").hidden) { cerrarVer(); return true; }
+  if (abierta) {   // desplegable de opciones de una tarjeta
+    abierta = null;
+    document.querySelectorAll("#lista .fila.abierta").forEach(x => {
+      x.classList.remove("abierta");
+      const fl = x.querySelector("[data-flecha]");
+      if (fl) fl.setAttribute("aria-expanded", "false");
+    });
+    return true;
+  }
   if (!$("#buscar").hidden) { cerrarBuscar(); return true; }
   return false;
 };
