@@ -63,6 +63,19 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 /* cabecera de la lista */
 .cab { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
 .cab h1 { flex: 1; margin: 0; font-size: 1.6rem; }
+.selbar[hidden] { display: none; }
+.selbar h1 { font-size: 1.1rem; min-width: 0; }
+.selbar .icono svg { width: 28px; height: 28px; }
+.selbtn { flex: none; min-height: 44px; padding: 0 10px; font-size: .85rem; }
+#lista { -webkit-touch-callout: none; }
+body.selmodo .fila-fila { -webkit-user-select: none; user-select: none; }
+body.selmodo .flecha, body.selmodo .acc { visibility: hidden; }
+.fila .chk { display: none; position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--borde); background: var(--tarjeta); align-items: center; justify-content: center; pointer-events: none; }
+.fila .chk svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; display: none; }
+body.selmodo .fila .chk { display: flex; }
+.fila.sel .fila-in { border-color: var(--acento); background: var(--sel); }
+.fila.sel .chk { background: var(--acento); border-color: var(--acento); }
+.fila.sel .chk svg { display: block; }
 .logo { width: 40px; height: 40px; flex: none; }
 
 /* pestañas: Todo, Tarjetas, Entradas, Archivadas */
@@ -236,10 +249,11 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 .dlg-tit { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; }
 .dlg-caja .pw { position: relative; margin-top: 10px; }
 .pw input { padding-right: 48px; }
-.pw .ojo { position: absolute; top: 0; right: 0; width: 48px; height: 48px; padding: 0; background: none; border: 0; color: var(--suave); display: flex; align-items: center; justify-content: center; }
+.pw .ojo { z-index: 2; position: absolute; top: 0; right: 0; width: 48px; height: 48px; padding: 0; background: none; border: 0; color: var(--suave); display: flex; align-items: center; justify-content: center; }
 .pw .ojo svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.pw .o-raya { display: none; }
-.pw.ver .o-raya { display: inline; }
+.pw .o-cerr { display: none; }
+.pw.ver .o-cerr { display: inline; }
+.pw.ver .o-ojo { display: none; }
 .dlg-caja p.dlg-nota { margin: 10px 0 0; font-size: .85rem; font-weight: 400; color: var(--suave); }
 .dlg-caja .dlg-bots.sep { margin-top: 16px; }
 #acercadlg .acerca-caja { max-width: 380px; border: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -339,6 +353,13 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
     <h1 data-t="app">Cartera</h1>
     <button id="blupa" class="icono" data-t-aria="buscar" aria-label="Buscar"></button>
     <button id="bajustes" class="icono" data-t-aria="ajustes" aria-label="Ajustes">⚙</button>
+  </header>
+  <header class="cab selbar" id="selbar" hidden>
+    <button id="selcerrar" class="icono" data-t-aria="sel_cerrar" aria-label="Cerrar selección"></button>
+    <h1 id="selnum">0</h1>
+    <button id="seltodas" class="selbtn" data-t="sel_todas">Seleccionar todas</button>
+    <button id="selarch" class="icono"></button>
+    <button id="selborrar" class="icono peligro" data-t-aria="borrar" aria-label="Borrar"></button>
   </header>
   <input id="buscar" hidden type="search" data-t-placeholder="buscar_ph" placeholder="Buscar por nombre, número o nota" autocomplete="off">
   <nav class="seg" id="seg">
@@ -530,8 +551,8 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
     <h2 class="dlg-tit" data-t="aj_guardar_copia">Exportar</h2>
     <label class="calarma"><span data-t="exp_proteger">Proteger con contraseña</span><input type="checkbox" id="expsw"></label>
     <div id="expcampos" hidden>
-      <div class="pw"><input type="password" id="expc1" autocomplete="new-password" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
-      <div class="pw"><input type="password" id="expc2" autocomplete="new-password" data-t-placeholder="exp_repite" placeholder="Repítela"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
+      <div class="pw"><input type="password" id="expc1" autocomplete="new-password" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><g class="o-cerr"><path d="M4,22 C10,33 17,37 24,37 C31,37 38,33 44,22"/><line x1="12" y1="31" x2="9" y2="37"/><line x1="24" y1="37" x2="24" y2="43"/><line x1="36" y1="31" x2="39" y2="37"/></g></svg></button></div>
+      <div class="pw"><input type="password" id="expc2" autocomplete="new-password" data-t-placeholder="exp_repite" placeholder="Repítela"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><g class="o-cerr"><path d="M4,22 C10,33 17,37 24,37 C31,37 38,33 44,22"/><line x1="12" y1="31" x2="9" y2="37"/><line x1="24" y1="37" x2="24" y2="43"/><line x1="36" y1="31" x2="39" y2="37"/></g></svg></button></div>
       <p class="dlg-nota" data-t="exp_aviso">Si la olvidas, no se podrá abrir la copia.</p>
     </div>
     <div class="dlg-bots sep"><button id="expno" data-t="cancelar">Cancelar</button><button id="expsi" class="primario" data-t="exp_boton">Exportar</button></div>
@@ -541,7 +562,7 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
 <div id="clavedlg" class="dlg" hidden>
   <div class="dlg-caja" role="dialog" aria-modal="true">
     <h2 class="dlg-tit" data-t="clave_titulo">Este archivo tiene contraseña</h2>
-    <div class="pw"><input type="password" id="clavec" autocomplete="off" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
+    <div class="pw"><input type="password" id="clavec" autocomplete="off" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><g class="o-cerr"><path d="M4,22 C10,33 17,37 24,37 C31,37 38,33 44,22"/><line x1="12" y1="31" x2="9" y2="37"/><line x1="24" y1="37" x2="24" y2="43"/><line x1="36" y1="31" x2="39" y2="37"/></g></svg></button></div>
     <div class="dlg-bots sep"><button id="claveno" data-t="cancelar">Cancelar</button><button id="clavesi" class="primario" data-t="clave_abrir">Abrir</button></div>
   </div>
 </div>
