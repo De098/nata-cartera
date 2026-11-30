@@ -17,6 +17,7 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -54,6 +55,8 @@ class MainActivity : Activity() {
         private const val PERMISO_AVISOS = 1
         private const val PREFS = "cartera"
         private const val PREF_PREGUNTADO = "avisosPreguntado"   // ya se pidió el permiso de avisos una vez: no se repite
+        private const val PREF_BRILLO = "brilloAntes"            // brillo del sistema antes de enseñar un código (para devolverlo)
+        private const val PREF_BRILLO_MODO = "brilloModoAntes"   // y si estaba en automático
         private const val MAX_COPIA = 500L * 1024 * 1024   // 500 MB
     }
 
@@ -63,6 +66,7 @@ class MainActivity : Activity() {
     private val pendientes = mutableListOf<String>()    // JS que espera a que la página esté lista
     private var codigoAbierto = false                   // la página enseña un código: brillo al máximo y pantalla encendida
     private var primerPlano = false
+    private var avisoBrillo = false                     // ya se avisó en esta sesión de que falta el permiso del brillo
     private var tarjetaAdjunto = ""                     // a qué tarjeta va el adjunto que se está eligiendo
     @Volatile private var claveExportar: String? = null  // contraseña de la copia, solo en memoria hasta que vuelve el selector de archivos
     @Volatile private var pendiente: File? = null        // .zip cifrado ya copiado a la caché, esperando la contraseña
@@ -143,6 +147,12 @@ class MainActivity : Activity() {
         /** Con un código a la vista: brillo al máximo y pantalla sin apagarse; al cerrarlo, todo como estaba. */
         @JavascriptInterface
         fun pantallaCodigo(si: Boolean) = runOnUiThread { codigoAbierto = si; aplicarPantalla() }
+
+        /** Aviso «Permitir»: abre el permiso de Android para cambiar el brillo del sistema. */
+        @JavascriptInterface
+        fun permisoBrillo() = runOnUiThread {
+            try { startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+        }
 
         /** «Añadir a la pantalla de inicio»: acceso directo a esa tarjeta. */
         @JavascriptInterface
@@ -313,6 +323,35 @@ class MainActivity : Activity() {
         window.attributes = a
         if (activo) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        brilloSistema(activo)
+    }
+
+    /** HyperOS (desde OS4.0.8) no hace caso al brillo de la ventana: además se sube el del sistema y luego se deja
+     *  como estaba. Lo de antes se guarda en las preferencias, así que si la app se cierra de golpe se devuelve al volver. */
+    private fun brilloSistema(subir: Boolean) {
+        val p = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val cr = contentResolver
+        val puede = Settings.System.canWrite(this)
+        if (subir) {
+            if (!puede) {
+                if (!avisoBrillo) { avisoBrillo = true; enviar(JSONObject().put("tipo", "permisoBrillo")) }
+                return
+            }
+            try {
+                if (!p.contains(PREF_BRILLO))   // solo la primera vez: si no, se guardaría el propio máximo
+                    p.edit().putInt(PREF_BRILLO, Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128))
+                        .putInt(PREF_BRILLO_MODO, Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0)).commit()
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, 255)
+            } catch (_: Exception) {}
+        } else {
+            if (!p.contains(PREF_BRILLO)) return
+            if (puede) try {
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, p.getInt(PREF_BRILLO, 128))
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, p.getInt(PREF_BRILLO_MODO, 0))
+            } catch (_: Exception) {}
+            p.edit().remove(PREF_BRILLO).remove(PREF_BRILLO_MODO).commit()
+        }
     }
 
     /** Aviso, widget o acceso directo pulsado: abrir esa tarjeta. */

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Sin permiso de internet: todo se queda en el móvil -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -10,6 +11,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- escanear códigos: la cámara se pide justo al pulsar «Escanear», no al abrir la app -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- brillo al máximo al enseñar un código: HyperOS ignora el de la ventana y hay que cambiar el del sistema -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- sin cámara (o sin autoenfoque) la app se instala igual: se puede teclear el número o leerlo de una foto -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />

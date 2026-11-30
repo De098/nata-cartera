@@ -1219,6 +1219,8 @@ window.alNativo = m => {
     informar(m.msj);
   } else if (m.tipo === "clave") {
     pedirClave(m.msj);
+  } else if (m.tipo === "permisoBrillo") {   // falta el permiso para subir el brillo del sistema
+    avisar(tr("brillo_permiso"), {texto: tr("brillo_permitir"), fn: () => { if (puente) puente.permisoBrillo(); }});
   } else if (m.tipo === "avisos") {
     avisosOk = !!m.activos;
     pintarAvisosMal();
