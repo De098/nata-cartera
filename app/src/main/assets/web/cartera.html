@@ -146,9 +146,9 @@ input#buscar[hidden] { display: none; }
 label.calarma { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 2px 0;
   font-weight: 700; color: var(--texto); cursor: pointer; -webkit-user-select: none; user-select: none; }
 label.calarma > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; min-height: 0; padding: 0; margin: 0;
-  flex: none; border: 0; border-radius: 13px; background: #c9c6cf; cursor: pointer; transition: background .18s; }
-label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 50px; height: 30px; min-height: 0; padding: 0; margin: 0;
+  flex: none; border: 0; border-radius: 15px; background: color-mix(in srgb, #6f6a78 45%, transparent); cursor: pointer; transition: background .18s; }
+label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
   background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
 label.calarma > input:checked { background: var(--acento); }
 label.calarma > input:checked::after { transform: translateX(20px); }
@@ -175,20 +175,49 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 .contenido { margin: 0 0 14px; max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.85rem/1.35 monospace;
   background: var(--fondo); border: 2px solid var(--borde); border-radius: 10px; padding: 8px; user-select: text; }
 
-/* ajustes: ventana centrada con el fondo oscurecido (como en Nata PDF) */
-#ajustes.capa { background: rgba(36,31,49,.55); display: flex; align-items: center; justify-content: center; overflow: hidden;
+/* ajustes: ventana centrada con el fondo oscurecido, con el MISMO aspecto que la de Recordatorios (30-nov, repaso) */
+#ajustes.capa { background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; overflow: hidden;
   padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); }
 #ajustes .caja-ajustes { background: var(--fondo); width: 100%; max-width: 560px; max-height: 100%; border-radius: 16px;
   display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-#ajustes .acab { flex: none; padding: 14px 20px 6px; }
-#ajustes .acab h2 { margin: 0; font-size: 1.3rem; }
-#ajustes .cuerpo { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px 16px; }
-#ajustes .caja { margin-bottom: 12px; }
-#ajustes .caja h3 { display: flex; align-items: center; gap: 8px; }
-#ajustes .caja h3 .ic-svg { width: 1.5em; height: 1.5em; flex: none; }
-#ajustes .sub { margin: 14px 0 0; font-weight: 800; }
+#ajustes .acab { flex: none; padding: 16px 20px 10px; border-bottom: 1px solid var(--linea); }
+#ajustes .acab h2 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+#ajustes .cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; }
+#ajustes h3.asec { display: flex; align-items: center; gap: 8px; margin: 16px 8px 6px; font-size: .78rem; font-weight: 800;
+  color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+#ajustes .aico { display: flex; width: 20px; height: 20px; flex: none; color: var(--acento); }
+#ajustes .aico svg { width: 20px; height: 20px; }
+#ajustes .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
+#ajustes .acampo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0;
+  color: var(--texto); font-size: 1rem; }
+#ajustes .acampo + .acampo, #ajustes .anota + .acampo, #ajustes .checks > label + label { border-top: 1px solid var(--linea); }
+#ajustes .acampo > span { font-weight: 800; }
+#ajustes .acampo.col { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 0 4px; }
+#ajustes .anota { margin: -2px 2px 0; font-size: .8rem; color: var(--suave); }
+#ajustes .agrupo > .anota { margin: 0 2px; padding: 4px 0 12px; }
+#ajustes .aval { -webkit-appearance: none; appearance: none; flex: none; width: auto; min-width: 0; max-width: 55%; min-height: 50px;
+  padding: 0 18px 0 0; border: 0; border-radius: 0; background: none; color: var(--suave); text-align: right; text-align-last: right;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#ajustes input.aval::-webkit-calendar-picker-indicator { display: none; }
+#ajustes .aval:focus { outline: none; color: var(--acento); font-weight: 700; }
+#ajustes .aboton { width: 100%; border: 0; border-radius: 0; padding: 0; background: none; font: inherit; font-weight: inherit;
+  text-align: left; text-decoration: none; cursor: pointer; }
+#ajustes .aboton:active { background: none; opacity: .7; }
+#ajustes .aboton em { font-style: normal; color: var(--acento); font-weight: 700; padding-right: 18px; min-height: 15px; flex: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#ajustes .checks { margin: 0; gap: 0; }
+#ajustes .checks label.calarma { min-height: 56px; }
+#ajustes .checks label.calarma > span { font-weight: 800; }
+#ajustes .aviso-permiso { margin: 12px 0; }
+#ajustes .aacab { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; }
+#ajustes .aacab img { width: 40px; height: 46px; flex: none; }
+#ajustes .aacab b { display: block; font-size: 1.05rem; font-weight: 800; }
+#ajustes .aacab small { color: var(--suave); font-size: .85rem; }
+#ajustes .aacerca > .anota { margin: 0 2px 8px; padding: 0; }
 #ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
-#ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+#ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border: 0; }
+html.estrecho #ajustes .acampo { flex-wrap: wrap; }
 @media (min-width: 900px) { #ajustes .caja-ajustes { max-width: 680px; max-height: 88%; } }
 .caja { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
 .caja h3 { margin: 0 0 8px; font-size: 1.1rem; }
@@ -404,42 +433,40 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
   </div>
 </section>
 
-<!-- ajustes -->
+<!-- ajustes: el mismo aspecto que Recordatorios (secciones con icono, tarjetas, filas nombre | valor) -->
 <section id="ajustes" class="capa" hidden>
   <div class="caja-ajustes" role="dialog" aria-modal="true">
     <header class="acab"><h2 data-t="ajustes">Ajustes</h2></header>
     <div class="cuerpo">
-      <div class="caja">
-        <h3><span id="ajic1"></span><span data-t="aj_avisos">Avisos</span></h3>
+      <h3 class="asec"><span class="aico" id="ajic1"></span><span data-t="aj_avisos">Avisos</span></h3>
+      <div class="agrupo">
         <div id="ajavisosmal" class="aviso-permiso" hidden>
           <p data-t="avisos_off">Los avisos están desactivados: actívalos en los ajustes de Android.</p>
           <button class="bavisos" data-t="abrir_ajustes_avisos">Abrir ajustes de notificaciones</button>
         </div>
-        <p class="suave" data-t="aj_avisos_info">Las entradas avisan el día del evento y, si quieres, unos días antes. Las caducidades avisan los días que elijas.</p>
-        <label for="ajhora" data-t="aj_hora" style="font-weight:800">Hora de los avisos</label>
-        <input id="ajhora" type="time">
-        <label for="ajprevio" data-t="aj_previo" style="font-weight:800;margin-top:10px;display:block">Aviso previo de las entradas nuevas</label>
-        <select id="ajprevio"></select>
-        <p data-t="aj_cad" class="sub">Avisos de caducidad de las tarjetas nuevas</p>
-        <div id="ajcad" class="checks"></div>
+        <label class="acampo"><span data-t="aj_hora">Hora de los avisos</span><input id="ajhora" class="aval" type="time"></label>
+        <label class="acampo"><span data-t="aj_previo">Aviso previo de las entradas nuevas</span><select id="ajprevio" class="aval"></select></label>
+        <p class="anota" data-t="aj_avisos_info">Las entradas avisan el día del evento y, si quieres, unos días antes. Las caducidades avisan los días que elijas.</p>
       </div>
-      <div class="caja">
-        <h3><span id="ajic2"></span><span data-t="aj_copias_t">Copias e importación</span></h3>
-        <p class="sub" data-t="aj_copia_t" style="margin-top:4px">Copia de seguridad</p>
-        <p data-t="aj_copia_p">Guarda todo (tarjetas, entradas y sus adjuntos) en un archivo .zip, o recupéralo. Al recuperar no se borra nada.</p>
-        <div class="botones2">
-          <button id="ajexportar" data-t="aj_guardar_copia">Guardar copia</button>
-          <button id="ajimportar" data-t="aj_recuperar_copia">Recuperar copia</button>
-        </div>
-        <p class="sub" data-t="aj_importar_t">Importar de otras apps</p>
-        <p data-t="aj_importar_p">Trae tus tarjetas de otra app. El formato se reconoce solo, mirando el archivo por dentro.</p>
-        <button id="ajotras" class="primario" data-t="aj_importar_b" style="width:100%">Importar…</button>
-        <p class="suave" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
+      <h3 class="asec"><span class="aico" id="ajic4"></span><span data-t="aj_cad">Avisos de caducidad de las tarjetas nuevas</span></h3>
+      <div class="agrupo"><div id="ajcad" class="checks"></div></div>
+      <h3 class="asec"><span class="aico" id="ajic2"></span><span data-t="aj_copias_t">Copias e importación</span></h3>
+      <div class="agrupo">
+        <div class="acampo col"><span data-t="aj_copia_t">Copia de seguridad</span>
+          <p class="anota" data-t="aj_copia_p">Guarda todo (tarjetas, entradas y sus adjuntos) en un archivo .zip, o recupéralo. Al recuperar no se borra nada.</p></div>
+        <button type="button" class="acampo aboton" id="ajexportar"><span data-t="aj_guardar_copia">Guardar copia</span><em></em></button>
+        <button type="button" class="acampo aboton" id="ajimportar"><span data-t="aj_recuperar_copia">Recuperar copia</span><em></em></button>
+        <div class="acampo col"><span data-t="aj_importar_t">Importar de otras apps</span>
+          <p class="anota" data-t="aj_importar_p">Trae tus tarjetas de otra app. El formato se reconoce solo, mirando el archivo por dentro.</p></div>
+        <button type="button" class="acampo aboton" id="ajotras"><span data-t="aj_importar_b">Importar…</span><em></em></button>
+        <p class="anota" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
       </div>
-      <div class="caja">
-        <h3><span id="ajic3"></span><span data-t="aj_acerca_t">Acerca de</span></h3>
-        <p><span data-t="app">Cartera</span> <span id="ajversion"></span>. <span data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</span></p>
-        <p class="suave" data-t="aj_licencias">Software libre (GPL-3.0). Los códigos se dibujan y se leen con ZXing (Apache 2.0). Tipografía Nunito (SIL OFL 1.1).</p>
+      <h3 class="asec"><span class="aico" id="ajic3"></span><span data-t="aj_acerca_t">Acerca de</span></h3>
+      <div class="agrupo aacerca">
+        <div class="aacab"><img src="/cartera/logo.svg" alt=""><div><b data-t="app">Cartera</b><small id="ajversion"></small></div></div>
+        <p class="anota" data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</p>
+        <p class="anota" data-t="aj_licencias">Software libre (GPL-3.0). Los códigos se dibujan y se leen con ZXing (Apache 2.0). Tipografía Nunito (SIL OFL 1.1).</p>
+        <a class="acampo aboton" href="https://github.com/De098/nata-cartera"><span data-t="codigo">Código</span><em>GitHub</em></a>
       </div>
     </div>
     <footer class="apie"><button id="ajvolver" class="primario" data-t="aceptar">Aceptar</button></footer>

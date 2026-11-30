@@ -926,12 +926,17 @@ for (const b of document.querySelectorAll(".bavisos")) b.onclick = () => { if (p
 // ---------------------------------------------------------------- ajustes
 
 function abrirAjustes() {
-  $("#ajic1").innerHTML = ICO.cal; $("#ajic2").innerHTML = ICO.doc; $("#ajic3").innerHTML = ICO.ver;
+  // iconos de sección: los mismos trazos finos que en los Ajustes de Recordatorios
+  const T = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
+  $("#ajic1").innerHTML = T('<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>');
+  $("#ajic4").innerHTML = T('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>');
+  $("#ajic2").innerHTML = T('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>');
+  $("#ajic3").innerHTML = T('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');
   const a = datos.ajustes || {};
   $("#ajhora").value = a.hora || "09:00";
   $("#ajprevio").value = String(a.previo != null ? a.previo : 1);
   pintarChecks($("#ajcad"), OPC_CADUCA, a.caduca || [30, 0]);
-  try { $("#ajversion").textContent = puente ? puente.version() : ""; } catch (e) {}
+  try { $("#ajversion").textContent = puente ? tr("version_n", puente.version()) : ""; } catch (e) {}
   refrescarAvisos();
   $("#ajustes").hidden = false;
   $("#ajustes .cuerpo").scrollTop = 0;
