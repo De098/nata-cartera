@@ -164,6 +164,10 @@ const ICO = (() => {
     casa: svg48(`<path d="M11,22 V39 a3,3 0 0 0 3,3 H34 a3,3 0 0 0 3,-3 V22" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><path d="M6,24 L24,8 L42,24" fill="none" stroke="${G}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="29" width="8" height="13" rx="1.5" fill="${AC}"/><path d="M15,25.5 L24,17.5 L33,25.5" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
     archivar: svg48(`<rect x="10" y="18" width="28" height="23" rx="4" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="6" y="9" width="36" height="10" rx="3" fill="${C}" stroke="${G}" stroke-width="3.2"/><line x1="20" y1="26" x2="28" y2="26" stroke="${AC}" stroke-width="3.4" stroke-linecap="round"/>` + l(15, 33, 33, C, 2.6)),
     borrar: svg48(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>` + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
+    // barra de selección: cerrar, seleccionar todas y restaurar (misma familia que lupa y rueda)
+    cerrar: svg48(`<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><g stroke="${G}" stroke-width="3.6" stroke-linecap="round"><line x1="17" y1="17" x2="31" y2="31"/><line x1="31" y1="17" x2="17" y2="31"/></g>`),
+    todas: svg48(`<rect x="6" y="6" width="26" height="26" rx="5" fill="${C}" stroke="${G}" stroke-width="3.2"/><rect x="15" y="15" width="27" height="27" rx="5" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><path d="M21,28.5 L26,33.5 L35,23" fill="none" stroke="${AC}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+    restaurar: svg48(`<rect x="10" y="18" width="28" height="23" rx="4" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="6" y="9" width="36" height="10" rx="3" fill="${C}" stroke="${G}" stroke-width="3.2"/><path d="M24,36 V25 M19.5,29.5 L24,25 L28.5,29.5" fill="none" stroke="${AC}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`),
     lupa: svg48(`<line x1="29" y1="29" x2="39" y2="39" stroke="${G}" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="${C}" stroke-width="2.8" stroke-linecap="round"/>`),
     saldo: svg48(`<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><circle cx="24" cy="24" r="11" fill="${C}"/><path d="M28,19.5 a5.5,5 0 1 0 0,9" fill="none" stroke="${G}" stroke-width="3" stroke-linecap="round"/>` + l(17, 22.5, 26, G, 2.6) + l(17, 26.5, 26, G, 2.6)),
     enviar: svg48(`<path d="M5,22 L43,6 L33,42 L22,29 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><path d="M22,29 L43,6 L24,34 Z" fill="${C}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`),
@@ -1195,7 +1199,7 @@ function actualizarSel() {
   $("#selnum").textContent = sel.size; $("#selnum").setAttribute("aria-label", tr("sel_n", sel.size));   // solo el número: el texto entero no cabe junto a los botones
   const t = [...sel].map(id => datos.tarjetas.find(x => x.id === id)).filter(Boolean);
   const rest = t.length > 0 && t.every(x => x.archivada);
-  $("#selarch").innerHTML = ICO.archivar;
+  $("#selarch").innerHTML = rest ? ICO.restaurar : ICO.archivar;
   $("#selarch").setAttribute("aria-label", tr(rest ? "restaurar" : "archivar"));
 }
 function entrarSel(id) {
@@ -1211,7 +1215,7 @@ function salirSel() {
   document.querySelector("#inicio > .cab:not(.selbar)").hidden = false; $("#selbar").hidden = true;
   document.querySelectorAll("#lista .fila.sel").forEach(f => f.classList.remove("sel"));
 }
-$("#selcerrar").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#78858F" stroke-width="4" stroke-linecap="round"><line x1="12" y1="12" x2="36" y2="36"/><line x1="36" y1="12" x2="12" y2="36"/></svg>`;
+$("#selcerrar").innerHTML = ICO.cerrar; $("#seltodas").innerHTML = ICO.todas;
 $("#selborrar").innerHTML = ICO.borrar;
 $("#selcerrar").onclick = salirSel;
 $("#seltodas").onclick = () => {
