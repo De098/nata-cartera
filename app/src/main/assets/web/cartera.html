@@ -210,11 +210,20 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 #ajustes .checks label.calarma { min-height: 56px; }
 #ajustes .checks label.calarma > span { font-weight: 800; }
 #ajustes .aviso-permiso { margin: 12px 0; }
-#ajustes .aacab { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; }
-#ajustes .aacab img { width: 40px; height: 46px; flex: none; }
-#ajustes .aacab b { display: block; font-size: 1.05rem; font-weight: 800; }
-#ajustes .aacab small { color: var(--suave); font-size: .85rem; }
-#ajustes .aacerca > .anota { margin: 0 2px 8px; padding: 0; }
+#ajustes .aacerca-nom { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+#ajustes .afila-acerca { margin-top: 18px; }
+#acercadlg { z-index: 40; }
+#acercadlg .acerca-caja { max-width: 380px; border: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 26px 20px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+#acercadlg .acerca-logo { width: 72px; height: 82px; margin-bottom: 10px; }
+#acercadlg .acerca-nom { font-size: 1.3rem; font-weight: 800; }
+#acercadlg .acerca-ver { color: var(--suave); font-size: .9rem; margin: 2px 0 14px; }
+#acercadlg p.acerca-txt { margin: 0 0 8px; font-size: .85rem; font-weight: 400; color: var(--suave); }
+#acercadlg .acerca-codigo { margin: 10px 0 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px;
+  border-radius: 22px; background: var(--fondo); color: var(--acento); font-weight: 700; text-decoration: none; }
+#acercadlg .acerca-firma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem;
+  text-decoration: none; margin-bottom: 12px; }
+#acercadlg .dlg-bots { width: 100%; }
 #ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
 #ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border: 0; }
 html.estrecho #ajustes .acampo { flex-wrap: wrap; }
@@ -461,18 +470,28 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
         <button type="button" class="acampo aboton" id="ajotras"><span data-t="aj_importar_b">Importar…</span><em></em></button>
         <p class="anota" data-t="aj_importar_info">Se puede importar de Catima (su copia .zip o .csv, sin contraseña), Loyalty Card Keychain, pases de Apple Wallet (.pkpass) y cualquier archivo .csv con una fila de cabecera.</p>
       </div>
-      <h3 class="asec"><span class="aico" id="ajic3"></span><span data-t="aj_acerca_t">Acerca de</span></h3>
-      <div class="agrupo aacerca">
-        <div class="aacab"><img src="/cartera/logo.svg" alt=""><div><b data-t="app">Cartera</b><small id="ajversion"></small></div></div>
-        <p class="anota" data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</p>
-        <p class="anota" data-t="aj_licencias">Software libre (GPL-3.0). Los códigos se dibujan y se leen con ZXing (Apache 2.0). Tipografía Nunito (SIL OFL 1.1).</p>
-        <a class="acampo aboton" href="https://github.com/De098/nata-cartera"><span data-t="codigo">Código</span><em>GitHub</em></a>
+      <!-- «Acerca de» va aparte: aquí solo la fila; al tocarla se abre su propia ventana (30-nov, D) -->
+      <div class="agrupo afila-acerca">
+        <button type="button" class="acampo aboton" id="ajacerca"><span class="aacerca-nom"><span class="aico" id="ajic3"></span><span data-t="aj_acerca_t">Acerca de</span></span><em></em></button>
       </div>
     </div>
     <footer class="apie"><button id="ajvolver" class="primario" data-t="aceptar">Aceptar</button></footer>
   </div>
 </section>
 
+<!-- «Acerca de»: ventana propia encima de Ajustes, logo grande en medio, todo centrado -->
+<div id="acercadlg" class="dlg" hidden>
+  <div class="dlg-caja acerca-caja" role="dialog" aria-modal="true">
+    <img class="acerca-logo" src="/cartera/logo.svg" alt="">
+    <b class="acerca-nom" data-t="app">Cartera</b>
+    <small class="acerca-ver" id="ajversion"></small>
+    <p class="acerca-txt" data-t="aj_acerca_p">Todo se queda en este móvil: la app no tiene permiso de internet.</p>
+    <p class="acerca-txt" data-t="aj_licencias">Software libre (GPL-3.0).</p>
+    <a class="acerca-codigo" href="https://github.com/De098/nata-cartera"><span data-t="codigo">Código</span>&nbsp;·&nbsp;GitHub</a>
+    <a class="acerca-firma" href="https://github.com/De098"><span data-t="firma">Hecho por</span>&nbsp;<b>De098</b></a>
+    <div class="dlg-bots uno"><button id="acercacerrar" class="primario" data-t="cerrar">Cerrar</button></div>
+  </div>
+</div>
 <div id="dlg" class="dlg" hidden>
   <div class="dlg-caja">
     <p id="dlgtxt"></p>

@@ -942,7 +942,13 @@ function abrirAjustes() {
   $("#ajustes .cuerpo").scrollTop = 0;
   bloquear();
 }
-function cerrarAjustes() { $("#ajustes").hidden = true; bloquear(); }
+function cerrarAjustes() { cerrarAcerca(); $("#ajustes").hidden = true; bloquear(); }
+// «Acerca de»: su propia ventana encima de Ajustes (30-nov, D)
+function abrirAcerca() { $("#acercadlg").hidden = false; }
+function cerrarAcerca() { $("#acercadlg").hidden = true; }
+$("#ajacerca").onclick = abrirAcerca;
+$("#acercacerrar").onclick = cerrarAcerca;
+$("#acercadlg").addEventListener("click", e => { if (e.target === $("#acercadlg")) cerrarAcerca(); });   // tocar fuera la cierra
 
 async function guardarAjustes() {
   const a = {hora: $("#ajhora").value || "09:00", previo: Number($("#ajprevio").value) || 0, caduca: leerChecks($("#ajcad"))};
@@ -972,7 +978,10 @@ document.addEventListener("click", ev => {
 });
 $("#ajvolver").onclick = cerrarAjustes;
 $("#ajustes").addEventListener("click", e => { if (e.target === $("#ajustes")) cerrarAjustes(); });   // tocar fuera la cierra
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#ajustes").hidden && $("#dlg").hidden) cerrarAjustes(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("#ajustes").hidden || !$("#dlg").hidden) return;
+  if (!$("#acercadlg").hidden) cerrarAcerca(); else cerrarAjustes();
+});
 $("#ajexportar").onclick = () => { if (puente) puente.exportar(); else avisar(tr("solo_app")); };
 $("#ajotras").onclick = () => { if (puente) puente.importarOtras(); else avisar(tr("solo_app")); };
 $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr("solo_app")); };
@@ -1049,6 +1058,7 @@ window.atras = () => {
   if (!$("#cont").hidden) { $("#cont").hidden = true; return true; }
   if (!$("#vnomdlg").hidden) { $("#vnomdlg").hidden = true; return true; }
   if (!$("#viajedlg").hidden) { $("#viajedlg").hidden = true; return true; }
+  if (!$("#acercadlg").hidden) { cerrarAcerca(); return true; }
   if (!$("#editar").hidden) { cerrarEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
   if (!$("#ver").hidden) { cerrarVer(); return true; }
