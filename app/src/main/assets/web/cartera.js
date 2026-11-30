@@ -982,13 +982,26 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || $("#ajustes").hidden || !$("#dlg").hidden || !$("#expdlg").hidden || !$("#clavedlg").hidden) return;
   if (!$("#acercadlg").hidden) cerrarAcerca(); else cerrarAjustes();
 });
+// ojo de las contraseñas: alterna texto visible/oculto sin quitar el foco al campo (ni cerrar el teclado)
+function ocultarClaves() {
+  document.querySelectorAll(".pw").forEach(w => { w.classList.remove("ver"); w.querySelector("input").type = "password"; });
+}
+document.querySelectorAll(".pw .ojo").forEach(b => {
+  b.addEventListener("mousedown", e => e.preventDefault());
+  b.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
+  b.onclick = () => {
+    const w = b.parentNode, i = w.querySelector("input"), ver = !w.classList.contains("ver");
+    w.classList.toggle("ver", ver); i.type = ver ? "text" : "password";
+    const p = i.selectionStart; i.focus(); try { i.setSelectionRange(p, p); } catch (_) {}
+  };
+});
 // exportar: primero se pregunta si se protege con contraseña; la contraseña solo viaja a la app, no se guarda aquí
 function abrirExportar() {
   $("#expsw").checked = false; $("#expcampos").hidden = true;
-  $("#expc1").value = ""; $("#expc2").value = "";
+  $("#expc1").value = ""; $("#expc2").value = ""; ocultarClaves();
   $("#expdlg").hidden = false;
 }
-function cerrarExportar() { $("#expdlg").hidden = true; $("#expc1").value = ""; $("#expc2").value = ""; }
+function cerrarExportar() { $("#expdlg").hidden = true; $("#expc1").value = ""; $("#expc2").value = ""; ocultarClaves(); }
 $("#ajexportar").onclick = () => { if (puente) abrirExportar(); else avisar(tr("solo_app")); };
 $("#expsw").onchange = () => { $("#expcampos").hidden = !$("#expsw").checked; if ($("#expsw").checked) $("#expc1").focus(); };
 $("#expno").onclick = cerrarExportar;
@@ -1005,13 +1018,13 @@ $("#expsi").onclick = () => {
 };
 // un .zip con contraseña: la app guarda el archivo y aquí se pide; «msj» no vacío = la anterior era incorrecta
 function pedirClave(msj) {
-  $("#clavec").value = "";
+  $("#clavec").value = ""; ocultarClaves();
   $("#clavedlg").hidden = false;
   if (msj) avisar(msj);
   $("#clavec").focus();
 }
 function cerrarClave(cancelar) {
-  $("#clavedlg").hidden = true; $("#clavec").value = "";
+  $("#clavedlg").hidden = true; $("#clavec").value = ""; ocultarClaves();
   if (cancelar && puente) puente.cancelarClave();
 }
 $("#claveno").onclick = () => cerrarClave(true);

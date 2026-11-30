@@ -216,7 +216,12 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 /* ventanas centradas de exportar y de pedir contraseña (mismo estilo que «Acerca de») */
 #expdlg .dlg-caja, #clavedlg .dlg-caja { max-width: 380px; border: 0; padding: 22px 20px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
 .dlg-tit { margin: 0 0 8px; font-size: 1.3rem; font-weight: 800; }
-.dlg-caja input[type=password] { margin-top: 10px; }
+.dlg-caja .pw { position: relative; margin-top: 10px; }
+.pw input { padding-right: 48px; }
+.pw .ojo { position: absolute; top: 0; right: 0; width: 48px; height: 48px; padding: 0; background: none; border: 0; color: var(--suave); display: flex; align-items: center; justify-content: center; }
+.pw .ojo svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.pw .o-raya { display: none; }
+.pw.ver .o-raya { display: inline; }
 .dlg-caja p.dlg-nota { margin: 10px 0 0; font-size: .85rem; font-weight: 400; color: var(--suave); }
 .dlg-caja .dlg-bots.sep { margin-top: 16px; }
 #acercadlg .acerca-caja { max-width: 380px; border: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -504,8 +509,8 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
     <h2 class="dlg-tit" data-t="aj_guardar_copia">Exportar</h2>
     <label class="calarma"><span data-t="exp_proteger">Proteger con contraseña</span><input type="checkbox" id="expsw"></label>
     <div id="expcampos" hidden>
-      <input type="password" id="expc1" autocomplete="new-password" data-t-placeholder="exp_clave" placeholder="Contraseña">
-      <input type="password" id="expc2" autocomplete="new-password" data-t-placeholder="exp_repite" placeholder="Repítela">
+      <div class="pw"><input type="password" id="expc1" autocomplete="new-password" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
+      <div class="pw"><input type="password" id="expc2" autocomplete="new-password" data-t-placeholder="exp_repite" placeholder="Repítela"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
       <p class="dlg-nota" data-t="exp_aviso">Si la olvidas, no se podrá abrir la copia.</p>
     </div>
     <div class="dlg-bots sep"><button id="expno" data-t="cancelar">Cancelar</button><button id="expsi" class="primario" data-t="exp_boton">Exportar</button></div>
@@ -515,7 +520,7 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
 <div id="clavedlg" class="dlg" hidden>
   <div class="dlg-caja" role="dialog" aria-modal="true">
     <h2 class="dlg-tit" data-t="clave_titulo">Este archivo tiene contraseña</h2>
-    <input type="password" id="clavec" autocomplete="off" data-t-placeholder="exp_clave" placeholder="Contraseña">
+    <div class="pw"><input type="password" id="clavec" autocomplete="off" data-t-placeholder="exp_clave" placeholder="Contraseña"><button type="button" class="ojo" data-t-aria="ver_clave" aria-label="Mostrar u ocultar la contraseña"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="o-ojo" d="M4,24 C10,13 17,9 24,9 C31,9 38,13 44,24 C38,35 31,39 24,39 C17,39 10,35 4,24 Z"/><circle class="o-ojo" cx="24" cy="24" r="6.5"/><line class="o-raya" x1="9" y1="40" x2="39" y2="8"/></svg></button></div>
     <div class="dlg-bots sep"><button id="claveno" data-t="cancelar">Cancelar</button><button id="clavesi" class="primario" data-t="clave_abrir">Abrir</button></div>
   </div>
 </div>
