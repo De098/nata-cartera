@@ -22,6 +22,7 @@ class ErrorUsuario(mensaje: String) : Exception(mensaje)
  *   creada, uso (milisegundos), archivada, conservar (restaurada a mano: no se archiva sola),
  *   evento (AAAA-MM-DDTHH:mm), eventoHora (false = solo se sabe el día), previo (días de aviso previo, 0 = ninguno),
  *   caduca (AAAA-MM-DD), caducaAvisos (días antes en que avisa; 0 = el mismo día),
+ *   transporte ("tren" | "avion" | "autobus" | "barco", solo entradas; opcional),
  *   viaje (id de un viaje de viajes.json, solo entradas: ver [Viajes]),
  *   campos ({d: [{l, v}] de delante, r: [{l, v}] de detrás}: los campos de un .pkpass; opcional),
  *   bruto (octetos del código en base64, solo si es binario: billetes UIC…),
@@ -29,6 +30,8 @@ class ErrorUsuario(mensaje: String) : Exception(mensaje)
  */
 object Nucleo {
     val ID = Regex("[0-9a-f]{6,32}")
+    /** Tipos de transporte de un billete o de un viaje (campo opcional «transporte»; vacío = ninguno). */
+    val TRANSPORTES = setOf("tren", "avion", "autobus", "barco")
     /** Nombre de archivo de un adjunto: nunca lleva rutas. */
     val ADJUNTO = Regex("[a-z0-9]{4,32}\\.(png|jpg|webp|gif|pdf)")
 

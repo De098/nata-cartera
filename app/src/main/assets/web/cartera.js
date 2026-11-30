@@ -167,6 +167,12 @@ const ICO = (() => {
     lupa: svg48(`<line x1="29" y1="29" x2="39" y2="39" stroke="${G}" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="${C}" stroke-width="2.8" stroke-linecap="round"/>`),
     saldo: svg48(`<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><circle cx="24" cy="24" r="11" fill="${C}"/><path d="M28,19.5 a5.5,5 0 1 0 0,9" fill="none" stroke="${G}" stroke-width="3" stroke-linecap="round"/>` + l(17, 22.5, 26, G, 2.6) + l(17, 26.5, 26, G, 2.6)),
     enviar: svg48(`<path d="M5,22 L43,6 L33,42 L22,29 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><path d="M22,29 L43,6 L24,34 Z" fill="${C}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`),
+    // transporte (tren, avión, autobús, barco; «ninguno» para la fila del editor)
+    tren: svg48(`<rect x="12" y="6" width="24" height="29" rx="6" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="17" y="12" width="14" height="9" rx="2" fill="${C}"/><circle cx="18.5" cy="28" r="2" fill="${AC}"/><circle cx="29.5" cy="28" r="2" fill="${AC}"/><path d="M17,35 L11,43 M31,35 L37,43" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`),
+    avion: svg48(`<path d="M24,5 C26,5 27,7 27,9 V18 L43,28 V32 L27,27 V36 L32,40 V43 L24,41 L16,43 V40 L21,36 V27 L5,32 V28 L21,18 V9 C21,7 22,5 24,5 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><line x1="24" y1="12" x2="24" y2="20" stroke="${C}" stroke-width="3" stroke-linecap="round"/>`),
+    autobus: svg48(`<rect x="8" y="7" width="32" height="30" rx="5" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/><rect x="12" y="12" width="24" height="10" rx="2" fill="${C}"/><circle cx="15" cy="30" r="2" fill="${AC}"/><circle cx="33" cy="30" r="2" fill="${AC}"/><path d="M14,37 V42 M34,37 V42" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`),
+    barco: svg48(`<path d="M6,28 H42 L37,37 a4,4 0 0 1 -3.5,2 H14.5 a4,4 0 0 1 -3.5,-2 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/><rect x="15" y="17" width="18" height="11" rx="2" fill="${C}" stroke="${G}" stroke-width="3"/><path d="M24,8 V17" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/><path d="M6,44 q4.5,-3.5 9,0 t9,0 t9,0 t9,0" fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round"/>`),
+    ninguno: svg48(`<circle cx="24" cy="24" r="14" fill="none" stroke="${G}" stroke-width="3.4"/><line x1="14" y1="34" x2="34" y2="14" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`),
     rueda: svg48(`<path d="${d} Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="24" r="6" fill="none" stroke="${C}" stroke-width="3.2"/>`),
   };
 })();
@@ -309,6 +315,20 @@ $("#movvaciar").onclick = async () => {
 $("#movcerrar").onclick = cerrarMov;
 $("#vmov").onclick = () => { if (actual) abrirMov(actual); };
 
+const TRANSPORTES = ["", "tren", "avion", "autobus", "barco"];
+/** El icono pequeño de un transporte para ir junto a un nombre (vacío si no hay). */
+const iconoTransp = k => TRANSPORTES.indexOf(k) > 0 ? `<span class="transp" role="img" aria-label="${esc(tr("tp_" + k))}">${ICO[k]}</span>` : "";
+/** Los 5 botones (ninguno, tren, avión, autobús, barco) dentro de «cont»; «alCambiar» recibe la clave elegida. */
+function pintarTransp(cont, valor, alCambiar) {
+  cont.innerHTML = TRANSPORTES.map(k => `<button type="button" data-k="${k}" class="${(valor || "") === k ? "on" : ""}" aria-label="${esc(tr("tp_" + (k || "ninguno")))}" title="${esc(tr("tp_" + (k || "ninguno")))}">${ICO[k || "ninguno"]}</button>`).join("");
+  cont.onclick = e => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    alCambiar(b.dataset.k);
+    pintarTransp(cont, b.dataset.k, alCambiar);
+  };
+}
+
 function filaHtml(t, hueco) {
   const col = t.color || "#c9d1d8";
   const ins = [];
@@ -323,7 +343,7 @@ function filaHtml(t, hueco) {
   const cls = "fila" + (t.favorita && !t.archivada ? " fijada" : "") + (abierta === t.id && !t.archivada ? " abierta" : "") + (hueco ? " hueco" : "");
   return `<div class="${cls}" data-id="${esc(t.id)}"><div class="fila-in"><div class="fila-fila" role="button" tabindex="0">` +
     `<span class="banda" style="background:${esc(col)}"></span>` +
-    `<div class="cuerpo"><div class="nombre">${esc(t.nombre)}</div>` +
+    `<div class="cuerpo"><div class="nombre">${t.clase === "entrada" ? iconoTransp(t.transporte) : ""}${esc(t.nombre)}</div>` +
     (sub ? `<div class="sub">${esc(sub)}</div>` : "") +
     (ins.length ? `<div class="insignias">${ins.join("")}</div>` : "") + `</div>${der}</div>` +
     (t.archivada ? "" : `<div class="opciones">${opcionesHtml(t)}</div>`) + `</div>` +
@@ -334,6 +354,13 @@ function filaHtml(t, hueco) {
 
 let viajeAbierto = null;   // id del viaje con su menú desplegado
 const nombreViaje = id => id ? ((datos.viajes || []).find(v => v.id === id) || {}).nombre || "" : "";
+/** Transporte de un viaje: el que se le puso o, si no, el de sus billetes si todos coinciden. */
+function transporteViaje(vid) {
+  const v = (datos.viajes || []).find(x => x.id === vid);
+  if (v && v.transporte) return v.transporte;
+  const ts = datos.tarjetas.filter(t => t.viaje === vid).map(t => t.transporte || "");
+  return ts.length && ts.every(x => x && x === ts[0]) ? ts[0] : "";
+}
 const porEvento = (a, b) => (a.evento || "").localeCompare(b.evento || "");
 /** Todos los tramos de un viaje (también los archivados), por fecha. */
 const tramosDe = vid => datos.tarjetas.filter(t => t.viaje === vid).sort(porEvento);
@@ -360,7 +387,7 @@ function viajeHtml(b, hueco) {
   const abre = viajeAbierto === b.v.id;
   const hayActivos = todos.some(t => !t.archivada);
   return `<div class="viaje${abre ? " abierto" : ""}${hueco ? " hueco" : ""}" data-viaje="${esc(b.v.id)}"><div class="viaje-cab">` +
-    `<div class="viaje-t"><span class="viaje-nombre">${esc(b.v.nombre)}</span><span class="viaje-sub">${esc(tr("viaje_n", b.legs.length) + (rango ? " · " + rango : ""))}</span></div>` +
+    `<div class="viaje-t"><span class="viaje-nombre">${iconoTransp(transporteViaje(b.v.id))}${esc(b.v.nombre)}</span><span class="viaje-sub">${esc(tr("viaje_n", b.legs.length) + (rango ? " · " + rango : ""))}</span></div>` +
     `<button type="button" class="txt" data-vop="ver">${esc(tr("viaje_ver"))}</button>` +
     `<button type="button" class="flecha" data-vop="menu" aria-label="${esc(tr("opciones"))}" aria-expanded="${abre}">▾</button></div>` +
     `<div class="viaje-op">${todos.length > 1 ? `<button type="button" data-vop="enviar"><span class="ic">${ICO.enviar}</span>${esc(tr("viaje_enviar"))}</button>` : ""}<button type="button" data-vop="renombrar">${esc(tr("viaje_renombrar"))}</button>` +
@@ -411,10 +438,12 @@ $("#viajelista").addEventListener("click", e => {
 });
 $("#viajecerrar").onclick = () => { $("#viajedlg").hidden = true; };
 
-let viajeNombreId = null;
+let viajeNombreId = null, vnomTransp = "";
 function abrirNombreViaje(id) {
   viajeNombreId = id;
   $("#vnomtxt").value = nombreViaje(id);
+  vnomTransp = ((datos.viajes || []).find(x => x.id === id) || {}).transporte || "";   // solo el puesto a mano, no el deducido
+  pintarTransp($("#vnomtransp"), vnomTransp, k => { vnomTransp = k; });
   $("#vnomdlg").hidden = false;
   $("#vnomtxt").focus();
 }
@@ -423,7 +452,7 @@ $("#vnomsi").onclick = async () => {
   const n = $("#vnomtxt").value.trim();
   if (!n) { avisar(tr("viaje_pon_nombre")); return; }
   try {
-    await api("/cartera/viaje-renombrar", "POST", {id: viajeNombreId, nombre: n});
+    await api("/cartera/viaje-renombrar", "POST", {id: viajeNombreId, nombre: n, transporte: vnomTransp});
     $("#vnomdlg").hidden = true; viajeNombreId = null;
     await cargar();
   } catch (e) { avisar(e.message); }
@@ -637,7 +666,7 @@ function pintarBarraViaje() {
   const {l, i} = tramoActual();
   $("#vviaje").hidden = l.length < 1 || i < 0;
   if ($("#vviaje").hidden) return;
-  $("#vvnombre").textContent = nombreViaje(actual.viaje);
+  $("#vvnombre").innerHTML = iconoTransp(transporteViaje(actual.viaje)) + esc(nombreViaje(actual.viaje));
   $("#vvpos").textContent = tr("viaje_tramo", i + 1, l.length);
   $("#vant").disabled = i <= 0;
   $("#vsig").disabled = i >= l.length - 1;
@@ -722,6 +751,7 @@ function abrirEditor(t) {
   $("#ehora").value = ed.evento && ed.eventoHora !== false && ed.evento.length >= 16 ? ed.evento.slice(11, 16) : "";
   $("#eprevio").value = String(ed.previo != null ? ed.previo : aj.previo);
   pintarViajes();
+  pintarTransp($("#etransp"), ed.transporte || "", k => { ed.transporte = k; });
   pintarClase(); pintarColores(); pintarAdjuntos();
   vistaPrevia();
   $("#editar").hidden = false;
@@ -835,6 +865,7 @@ async function guardar() {
     o.evento = hora ? `${dia}T${hora}` : dia;
     o.eventoHora = !!hora;
     o.previo = Number($("#eprevio").value) || 0;
+    o.transporte = ed.transporte || "";
     if ($("#eviaje").value === "__nuevo") {   // viaje nuevo: la app lo crea al guardar (o usa el que ya tenga ese nombre)
       const nv = $("#eviajenuevo").value.trim();
       if (!nv) { avisar(tr("viaje_pon_nombre")); $("#eviajenuevo").focus(); return; }
@@ -864,6 +895,7 @@ $("#bnuevo").onclick = () => abrirEditor(null);
 function aplicarReconocido(r) {
   ed.clase = "entrada";
   pintarClase();
+  if (r.transporte && !ed.transporte) { ed.transporte = r.transporte; pintarTransp($("#etransp"), ed.transporte, k => { ed.transporte = k; }); }   // detectado por el código
   $("#efecha").value = r.evento.slice(0, 10);
   $("#ehora").value = r.eventoHora ? r.evento.slice(11, 16) : "";
   if (!$("#enombre").value.trim()) $("#enombre").value = r.nombre;

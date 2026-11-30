@@ -49,7 +49,7 @@ object Rutas {
                 metodo == "POST" && path == "/cartera/archivar" -> { Tarjetas.archivar(cuerpo.trim()); texto = "ok"; tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cartera/restaurar" -> { Tarjetas.restaurar(cuerpo.trim()); texto = "ok"; tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cartera/viaje-renombrar" -> {
-                    val j = JSONObject(cuerpo); Viajes.renombrar(j.optString("id"), j.optString("nombre")); texto = "ok"; tipo = TEXTO; cambia = true
+                    val j = JSONObject(cuerpo); Viajes.renombrar(j.optString("id"), j.optString("nombre"), if (j.has("transporte")) j.optString("transporte") else null); texto = "ok"; tipo = TEXTO; cambia = true
                 }
                 metodo == "POST" && path == "/cartera/viaje-deshacer" -> { Tarjetas.deshacerViaje(cuerpo.trim()); texto = "ok"; tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cartera/viaje-archivar" -> { Tarjetas.archivarViaje(cuerpo.trim()); texto = "ok"; tipo = TEXTO; cambia = true }

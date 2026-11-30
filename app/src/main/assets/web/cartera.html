@@ -68,6 +68,11 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 /* pestañas: Todo, Tarjetas, Entradas, Archivadas */
 .seg { display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap; }
 .seg button { flex: 1 1 auto; min-height: 44px; padding: 0 10px; font-size: .95rem; }
+.segt { margin: 4px 0 4px; flex-wrap: nowrap; }
+.segt button { flex: 1 1 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+.segt .ic-svg { width: 26px; height: 26px; }
+.transp { display: inline-block; vertical-align: -0.2em; margin-right: 6px; }
+.transp .ic-svg { width: 1.2em; height: 1.2em; }
 .seg button.on { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
 
 /* lista */
@@ -438,6 +443,8 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
       <label for="eviaje" class="suave" data-t="viaje" style="font-weight:600;margin-top:8px;display:block">Viaje</label>
       <select id="eviaje"></select>
       <input id="eviajenuevo" type="text" maxlength="60" autocomplete="off" data-t-placeholder="viaje_nombre_ph" placeholder="Roma, marzo" hidden style="margin-top:6px">
+      <span class="suave" data-t="transporte" style="font-weight:600;margin-top:8px;display:block">Transporte</span>
+      <div class="seg segt" id="etransp"></div>
     </div>
     <div class="campo">
       <span class="rotulo" data-t="color">Color</span>
@@ -583,6 +590,8 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
   <div class="dlg-caja">
     <p data-t="viaje_nombre_titulo">Nombre del viaje</p>
     <input id="vnomtxt" type="text" maxlength="60" autocomplete="off" data-t-placeholder="viaje_nombre_ph" placeholder="Roma, marzo">
+    <span class="suave" data-t="transporte" style="font-weight:600;margin-top:10px;display:block">Transporte</span>
+    <div class="seg segt" id="vnomtransp"></div>
     <div class="dlg-bots" style="margin-top:14px"><button id="vnomno" data-t="cancelar">Cancelar</button><button id="vnomsi" class="primario" data-t="guardar">Guardar</button></div>
   </div>
 </div>

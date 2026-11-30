@@ -6,7 +6,7 @@ import java.io.File
 
 /**
  * Los «viajes»: un nombre («Roma, marzo») que agrupa varias entradas o billetes (ida y vuelta, avión + tren…).
- * Solo se guarda la lista de viajes, en viajes.json: [{id, nombre}]. Cada entrada apunta a su viaje con el campo
+ * Solo se guarda la lista de viajes, en viajes.json: [{id, nombre, transporte?}]. Cada entrada apunta a su viaje con el campo
  * «viaje» (el id); los tramos y sus fechas salen de las propias entradas. Aquí solo hay lectura y escritura del
  * archivo (con candado propio y sin llamar a [Tarjetas], para que no haya bloqueos cruzados); lo que toca a las
  * tarjetas (desagrupar, archivar, limpiar) está en [Tarjetas]. Los datos viejos, sin viajes.json, siguen valiendo.
@@ -27,7 +27,9 @@ object Viajes {
             val o = a.optJSONObject(i) ?: continue
             val id = o.optString("id"); val n = limpio(o.optString("nombre"))
             if (!Nucleo.ID.matches(id) || n.isEmpty() || !vistos.add(id)) continue
-            r.put(JSONObject().put("id", id).put("nombre", n))
+            val o2 = JSONObject().put("id", id).put("nombre", n)
+            o.optString("transporte").takeIf { it in Nucleo.TRANSPORTES }?.let { o2.put("transporte", it) }
+            r.put(o2)
         }
         return r
     }
@@ -58,11 +60,15 @@ object Viajes {
     }
 
     @Synchronized
-    fun renombrar(id: String, nombre: String) {
+    fun renombrar(id: String, nombre: String, transporte: String? = null) {
         val n = limpio(nombre)
         if (n.isEmpty()) throw ErrorUsuario(Nucleo.s(R.string.err_pon_nombre))
         val a = todos()
-        for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.getString("id") == id) o.put("nombre", n) }
+        for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (o.getString("id") == id) {
+            o.put("nombre", n)
+            // transporte del viaje: null = no se toca; vacío = ninguno (entonces vale el de sus billetes si coinciden)
+            if (transporte != null) { if (transporte in Nucleo.TRANSPORTES) o.put("transporte", transporte) else o.remove("transporte") }
+        } }
         escribir(a)
     }
 
@@ -86,7 +92,9 @@ object Viajes {
             val o = nuevos.optJSONObject(i) ?: continue
             val id = o.optString("id"); val n = limpio(o.optString("nombre"))
             if (!Nucleo.ID.matches(id) || n.isEmpty() || !ids.add(id)) continue
-            a.put(JSONObject().put("id", id).put("nombre", n)); cambia = true
+            val o2 = JSONObject().put("id", id).put("nombre", n)
+            o.optString("transporte").takeIf { it in Nucleo.TRANSPORTES }?.let { o2.put("transporte", it) }
+            a.put(o2); cambia = true
         }
         if (cambia) escribir(a)
     }

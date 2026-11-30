@@ -115,9 +115,12 @@ object Tarjetas {
                 val v = if (e.has("viaje")) e.optString("viaje") else j.optString("viaje")
                 if (v.isNotEmpty() && Viajes.existe(v)) j.put("viaje", v) else j.remove("viaje")
             }
+            // transporte (tren, avión, autobús, barco); vacío o raro = ninguno; si no viene, se conserva el que había
+            val transp = if (e.has("transporte")) e.optString("transporte") else j.optString("transporte")
+            if (transp in Nucleo.TRANSPORTES) j.put("transporte", transp) else j.remove("transporte")
             j.put("previo", (if (e.has("previo")) e.optInt("previo") else j.optInt("previo", Nucleo.ajustes().optInt("previo"))).coerceIn(0, 30))
         } else {
-            j.remove("evento"); j.remove("eventoHora"); j.remove("previo"); j.remove("viaje")
+            j.remove("evento"); j.remove("eventoHora"); j.remove("previo"); j.remove("viaje"); j.remove("transporte")
         }
 
         // saldo a mano (solo tarjetas): número >= 0; vacío = sin saldo; «saldoUnidad»: moneda o puntos
@@ -205,7 +208,7 @@ object Tarjetas {
         val d = Billetes.analizar(texto, bytes, textoPdf = textoPdf) ?: return null
         val ev = if (d.hora != null) d.fecha.atTime(d.hora).format(Nucleo.ISO_MIN) else d.fecha.toString()
         val j = JSONObject().put("tipo", d.tipo).put("nombre", d.nombre).put("evento", ev)
-            .put("eventoHora", d.hora != null).put("resumen", d.resumen)
+            .put("eventoHora", d.hora != null).put("resumen", d.resumen).put("transporte", d.tipo)
         if (d.numero != null) j.put("numero", d.numero)
         return j
     }
