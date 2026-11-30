@@ -592,13 +592,14 @@ function abrirVer(id) {
   cobrarAlVer(t);
 }
 
-const ESPERA_COBRO = 45 * 60 * 1000;   // como un transbordo: dentro de este margen no se vuelve a cobrar
+const ESPERA_COBRO_MIN = 60;   // minutos sin volver a cobrar si la tarjeta no lo trae (cada tarjeta lo elige en el editor)
 /** Tarjeta con «Restar al enseñar el código» (p. ej. el bus): al abrir su código resta el precio y deja deshacer. */
 async function cobrarAlVer(t) {
   if (t.clase === "entrada" || t.archivada || !tieneSaldo(t)) return;
   const precio = Number(t.cobro);
   if (!(precio > 0)) return;
-  if (t.cobroUlt && Date.now() - t.cobroUlt < ESPERA_COBRO) return;
+  const espera = (typeof t.cobroMin === "number" ? t.cobroMin : ESPERA_COBRO_MIN) * 60000;   // 0 = cobra siempre
+  if (t.cobroUlt && Date.now() - t.cobroUlt < espera) return;
   const antes = t.saldo, movAntes = Array.isArray(t.movimientos) ? t.movimientos : [], ultAntes = t.cobroUlt || 0;
   let nuevo = Math.round((antes - precio) * 100) / 100;
   const corto = nuevo < 0;
@@ -797,6 +798,7 @@ function abrirEditor(t) {
   $("#efav").checked = !!ed.favorita;
   $("#ecobro").checked = Number(ed.cobro) > 0;
   $("#ecobrov").value = Number(ed.cobro) > 0 ? String(ed.cobro) : "";
+  $("#ecobromin").value = String(typeof ed.cobroMin === "number" ? ed.cobroMin : ESPERA_COBRO_MIN);
   $("#ecobrocampo").hidden = !$("#ecobro").checked;
   $("#ecaduca").value = ed.caduca || "";
   pintarChecks($("#ecadchecks"), OPC_CADUCA, ed.caducaAvisos);
@@ -916,6 +918,9 @@ async function guardar() {
       if (!(c > 0)) { avisar(tr("importe_mal")); $("#ecobrov").focus(); return; }
       if (!txt) { avisar(tr("cobro_sin_saldo")); $("#esaldov").focus(); return; }
       o.cobro = Math.round(c * 100) / 100;
+      const mt = $("#ecobromin").value.trim(), mn = mt === "" ? ESPERA_COBRO_MIN : Number(mt);
+      if (!Number.isInteger(mn) || mn < 0 || mn > 1440) { avisar(tr("importe_mal")); $("#ecobromin").focus(); return; }
+      o.cobroMin = mn;
     } else o.cobro = "";
     const orig = datos.tarjetas.find(x => x.id === ed.id) || {};
     if (!txt) o.movimientos = [];

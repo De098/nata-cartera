@@ -158,8 +158,9 @@ object Tarjetas {
             val v = txt.toDoubleOrNull()
             if (v != null && !v.isNaN() && !v.isInfinite() && v > 0 && v <= 1e9) j.put("cobro", Math.round(v * 100) / 100.0) else j.remove("cobro")
         }
+        if (e.has("cobroMin")) j.put("cobroMin", e.optInt("cobroMin", 60).coerceIn(0, 1440))   // minutos sin volver a cobrar; 0 = cobra siempre
         if (e.has("cobroUlt")) { val u = e.optLong("cobroUlt", 0L); if (u > 0L) j.put("cobroUlt", u) else j.remove("cobroUlt") }
-        if (clase == "entrada" || !j.has("saldo") || !j.has("cobro")) { j.remove("cobro"); j.remove("cobroUlt") }
+        if (clase == "entrada" || !j.has("saldo") || !j.has("cobro")) { j.remove("cobro"); j.remove("cobroUlt"); j.remove("cobroMin") }
 
         val caduca = e.optString("caduca", j.optString("caduca"))
         if (caduca.isNotEmpty() && !fechaValida(caduca)) throw ErrorUsuario(Nucleo.s(R.string.err_fecha_cad))
