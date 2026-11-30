@@ -134,6 +134,19 @@ input#buscar[hidden] { display: none; }
 .numero.largo { font-size: 1.15rem; letter-spacing: 0; font-weight: 700; }
 .info { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
 .info p { margin: 4px 0; }
+/* campos de un pase (.pkpass): filas etiqueta | valor, y los de detrás plegados */
+.campos { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 6px 14px; margin-bottom: 12px; color: var(--texto, inherit); }
+.campos .cfila { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--borde); font-size: .95rem; }
+.campos .cfila:last-child { border-bottom: 0; }
+.campos .cet { flex: 0 0 38%; color: var(--suave); font-size: .85rem; overflow-wrap: anywhere; }
+.campos .cval { flex: 1; min-width: 0; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+.campos .cfila.solo .cval { font-weight: 400; }
+.campos a { color: var(--acento); text-decoration: underline; }
+.campos details { margin: 2px 0; }
+.campos summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--acento); list-style: none; }
+.campos summary::-webkit-details-marker { display: none; }
+.campos summary::after { content: ""; width: 9px; height: 15px; margin-left: 10px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat center / contain; transition: transform .15s; }
+.campos details[open] summary::after { transform: rotate(90deg); }
 .info .nota { white-space: pre-wrap; overflow-wrap: anywhere; }
 .adj figure { margin: 0 0 12px; }
 .adj img { display: block; width: 100%; height: auto; border: 2px solid var(--borde); border-radius: 12px; background: #fff; }
@@ -351,6 +364,7 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
     </div>
     <div id="vcodigo" class="codigo"><img id="vimg" data-t-alt="cod_alt" alt="Código"><p id="verr" hidden></p></div>
     <p id="vnum" class="numero"></p>
+    <div id="vcampos" class="campos" hidden></div>
     <div id="vinfo" class="info" hidden></div>
     <div id="vadj" class="adj"></div>
   </div>

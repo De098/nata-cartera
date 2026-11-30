@@ -20,6 +20,8 @@ class Ficha(
     val color: String = "", val caduca: String = "", val evento: Fecha? = null, val favorita: Boolean = false,
     val archivada: Boolean = false, val uso: Long = 0, val imagenes: List<Imagen> = emptyList(),
     val sinNumeroVale: Boolean = false,   // un pase sin código también es una tarjeta (con su imagen)
+    val campos: JSONObject? = null,       // campos del .pkpass: {d: delante, r: detrás}, cada uno [{l, v}]
+    val transporte: String = "",          // avion | tren | autobus | barco | vacío
 )
 
 /**
@@ -61,6 +63,8 @@ class Lote(var origen: String) {
                 .put("eventoHora", f.evento.hora != null)
         } else j.put("clase", "tarjeta")
         if (f.codigo.isNotEmpty() && tipo != "NINGUNO") j.put("codigo", f.codigo)
+        if (f.campos != null) j.put("campos", f.campos)
+        if (f.transporte.isNotEmpty() && f.evento != null) j.put("transporte", f.transporte)
         j.put("caducaAvisos", Nucleo.ajustes().optJSONArray("caduca"))
 
         val adj = JSONArray()

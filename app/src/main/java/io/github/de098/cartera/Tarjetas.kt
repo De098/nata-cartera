@@ -97,6 +97,11 @@ object Tarjetas {
         j.put("color", if (COLOR.matches(color)) color.lowercase() else "")
         j.put("nota", e.optString("nota", j.optString("nota")).trim().take(2000))
         if (e.has("favorita")) j.put("favorita", e.optBoolean("favorita"))
+        // campos de un pase (.pkpass): {d: [{l, v}] de delante, r: [{l, v}] de detrás}; si no vienen, se conservan los que había
+        if (e.has("campos")) {
+            val c = camposLimpios(e.optJSONObject("campos"))
+            if (c == null) j.remove("campos") else j.put("campos", c)
+        }
 
         if (clase == "entrada") {
             val ev = normalizarEvento(e.optString("evento", j.optString("evento")))
@@ -176,6 +181,23 @@ object Tarjetas {
         // si la entrada dejó su viaje o cambió de viaje, el viaje que quede vacío se quita
         if (antes != null && antes.optString("viaje").isNotEmpty() && antes.optString("viaje") != j.optString("viaje")) limpiarViajes()
         return id
+    }
+
+    /** Saneado de los campos de un pase: como mucho 40 por lado, etiqueta y valor recortados; null si no queda ninguno. */
+    private fun camposLimpios(o: JSONObject?): JSONObject? {
+        if (o == null) return null
+        val r = JSONObject()
+        for (lado in listOf("d", "r")) {
+            val src = o.optJSONArray(lado); val a = JSONArray()
+            if (src != null) for (i in 0 until minOf(src.length(), 40)) {
+                val c = src.optJSONObject(i) ?: continue
+                val l = c.optString("l").trim().take(200); val v = c.optString("v").trim().take(2000)
+                if (l.isEmpty() && v.isEmpty()) continue
+                a.put(JSONObject().put("l", l).put("v", v))
+            }
+            r.put(lado, a)
+        }
+        return if (r.getJSONArray("d").length() == 0 && r.getJSONArray("r").length() == 0) null else r
     }
 
     /** Lo que reconoce [Billetes] del código, como JSON para la página (nombre, evento, eventoHora, tipo, resumen), o null. */

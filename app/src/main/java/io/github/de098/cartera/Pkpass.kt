@@ -1,5 +1,6 @@
 package io.github.de098.cartera
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -16,6 +17,8 @@ import java.util.zip.ZipInputStream
  *  - fecha: relevantDate → día del evento (solo si es eventTicket o boardingPass: entonces es una «entrada»);
  *    expirationDate → caducidad
  *  - color: backgroundColor, «rgb(r, g, b)»
+ *  - campos: headerFields, primaryFields, secondaryFields y auxiliaryFields (delante) y backFields (detrás), como {l, v}
+ *  - transporte: transitType de un boardingPass (avión, tren, autobús, barco)
  *  - imágenes: strip, logo y thumbnail (si vienen) como adjuntos
  * La firma del pase NO se comprueba (no hace falta: no se envía a ningún sitio).
  */
@@ -95,6 +98,78 @@ object Pkpass {
 
     private fun texto(j: JSONObject, k: String) = j.optString(k, "").trim()
 
+    /** Quita el HTML de un valor: los enlaces <a href> quedan como «texto url», los saltos como saltos de línea. */
+    private fun sinHtml(t: String): String {
+        if ('<' !in t && '&' !in t) return t.trim()
+        var r = Regex("<a\\s[^>]*href\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).replace(t) { m ->
+            val txt = m.groupValues[2].replace(Regex("<[^>]*>"), "").trim()
+            val u = m.groupValues[1].trim()
+            if (txt.isEmpty() || txt == u || txt == u.substringAfter(':')) u else "$txt $u"
+        }
+        r = r.replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n").replace(Regex("<[^>]*>"), "")
+        r = r.replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+        return r.trim()
+    }
+
+    private fun estilo(s: String): java.time.format.FormatStyle? = when (s) {
+        "PKDateStyleShort" -> java.time.format.FormatStyle.SHORT
+        "PKDateStyleMedium" -> java.time.format.FormatStyle.MEDIUM
+        "PKDateStyleLong" -> java.time.format.FormatStyle.LONG
+        "PKDateStyleFull" -> java.time.format.FormatStyle.FULL
+        else -> null
+    }
+
+    /** El valor de un campo como texto legible: fechas con su estilo, importes con su moneda, HTML fuera. */
+    private fun valorCampo(c: JSONObject): String {
+        val bruto = c.opt("attributedValue")?.takeIf { it != JSONObject.NULL && it.toString().isNotBlank() } ?: c.opt("value") ?: return ""
+        if (bruto == JSONObject.NULL) return ""
+        val v = sinHtml(bruto.toString())
+        val ds = estilo(c.optString("dateStyle")); val ts = estilo(c.optString("timeStyle"))
+        if (ds != null || ts != null) {
+            try {
+                val zdt: java.time.temporal.TemporalAccessor = try { java.time.OffsetDateTime.parse(v) }
+                    catch (_: Exception) { try { java.time.LocalDateTime.parse(v) } catch (_: Exception) { java.time.LocalDate.parse(v) } }
+                val f = when {
+                    ds != null && ts != null && zdt.isSupported(java.time.temporal.ChronoField.HOUR_OF_DAY) -> java.time.format.DateTimeFormatter.ofLocalizedDateTime(ds, ts)
+                    ds != null -> java.time.format.DateTimeFormatter.ofLocalizedDate(ds)
+                    zdt.isSupported(java.time.temporal.ChronoField.HOUR_OF_DAY) -> java.time.format.DateTimeFormatter.ofLocalizedTime(ts)
+                    else -> null
+                }
+                if (f != null) return f.format(zdt)
+            } catch (_: Exception) { /* no era una fecha: se enseña tal cual */ }
+        }
+        val mon = c.optString("currencyCode").trim()
+        if (mon.isNotEmpty() && v.toDoubleOrNull() != null) return "$v $mon"
+        return v
+    }
+
+    private fun listaCampos(o: JSONObject?, clave: String): List<JSONObject> {
+        val a = o?.optJSONArray(clave) ?: return emptyList()
+        val r = mutableListOf<JSONObject>()
+        for (i in 0 until a.length()) {
+            val c = a.optJSONObject(i) ?: continue
+            val v = valorCampo(c).take(2000)
+            val l = sinHtml(c.optString("label", "")).take(200)
+            if (v.isEmpty() && l.isEmpty()) continue
+            r += JSONObject().put("l", l).put("v", v)
+        }
+        return r
+    }
+
+    /** Los campos del pase: {d: [delante: header, primary, secondary, auxiliary], r: [detrás: backFields]} con {l, v}; null si no hay ninguno. */
+    private fun camposDe(j: JSONObject, tipoPase: String): JSONObject? {
+        val o = if (tipoPase.isEmpty()) null else j.optJSONObject(tipoPase)
+        val d = JSONArray(); val r = JSONArray()
+        for (k in listOf("headerFields", "primaryFields", "secondaryFields", "auxiliaryFields")) listaCampos(o, k).forEach { d.put(it) }
+        listaCampos(o, "backFields").forEach { r.put(it) }
+        if (d.length() == 0 && r.length() == 0) return null
+        return JSONObject().put("d", d).put("r", r)
+    }
+
+    private fun transporteDe(j: JSONObject, tipoPase: String): String = when (j.optJSONObject(tipoPase)?.optString("transitType")) {
+        "PKTransitTypeAir" -> "avion"; "PKTransitTypeTrain" -> "tren"; "PKTransitTypeBus" -> "autobus"; "PKTransitTypeBoat" -> "barco"; else -> ""
+    }
+
     /** Convierte el pass.json en una ficha. «imagen» da los bytes de un archivo del pase por su nombre (o null). */
     fun aFicha(j: JSONObject, imagen: (String) -> ByteArray?): Ficha {
         val org = texto(j, "organizationName"); val desc = texto(j, "description"); val logo = texto(j, "logoText")
@@ -122,6 +197,7 @@ object Pkpass {
         }
         val nota = if (desc.isNotEmpty() && desc != nombre) desc else ""
         return Ficha(nombre = nombre, numero = numero, codigo = codigo, tipo = tipo, nota = nota, color = Csv.color(texto(j, "backgroundColor")),
-            caduca = cad?.dia?.toString() ?: "", evento = evento, imagenes = imgs, sinNumeroVale = true)
+            caduca = cad?.dia?.toString() ?: "", evento = evento, imagenes = imgs, sinNumeroVale = true,
+            campos = camposDe(j, tipoPase), transporte = if (evento != null) transporteDe(j, tipoPase) else "")
     }
 }

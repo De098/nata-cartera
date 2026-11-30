@@ -23,6 +23,7 @@ class ErrorUsuario(mensaje: String) : Exception(mensaje)
  *   evento (AAAA-MM-DDTHH:mm), eventoHora (false = solo se sabe el día), previo (días de aviso previo, 0 = ninguno),
  *   caduca (AAAA-MM-DD), caducaAvisos (días antes en que avisa; 0 = el mismo día),
  *   viaje (id de un viaje de viajes.json, solo entradas: ver [Viajes]),
+ *   campos ({d: [{l, v}] de delante, r: [{l, v}] de detrás}: los campos de un .pkpass; opcional),
  *   bruto (octetos del código en base64, solo si es binario: billetes UIC…),
    adjuntos [{f, tipo ("imagen" | "pdf"), nombre, paginas, rol}]; «rol» está reservado para «frente» y «dorso».
  */

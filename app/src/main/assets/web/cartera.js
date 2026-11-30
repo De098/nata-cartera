@@ -554,6 +554,27 @@ function cerrarVer() {
   cargar();
 }
 
+// texto con enlaces tocables (http/https, tel:, mailto:); el resto va escapado. Los enlaces los abre la app fuera (shouldOverrideUrlLoading)
+function conEnlaces(txt) {
+  return String(txt).split(/((?:https?:\/\/|mailto:)[^\s<>"]+|tel:\+?[\d][\d ().-]*)/i).map((p, i) => {
+    if (i % 2 === 0) return esc(p);
+    let url = p, resto = "";
+    const m = url.match(/[.,;:!?)\]]+$/); if (m) { resto = m[0]; url = url.slice(0, -resto.length); }
+    if (/^tel:/i.test(url)) { const q = url.match(/\s+$/); if (q) { resto = q[0] + resto; url = url.trimEnd(); } }
+    return `<a href="${esc(url.replace(/\s+/g, ""))}">${esc(url)}</a>${esc(resto)}`;
+  }).join("");
+}
+function filasCampos(l) {
+  return l.map(c => c.l && c.v ? `<div class="cfila"><span class="cet">${esc(c.l)}</span><span class="cval">${conEnlaces(c.v)}</span></div>`
+    : `<div class="cfila solo"><span class="cval">${conEnlaces(c.v || c.l)}</span></div>`).join("");
+}
+function pintarCampos(t) {
+  const c = t.campos, el = $("#vcampos");
+  const d = c && Array.isArray(c.d) ? c.d : [], r = c && Array.isArray(c.r) ? c.r : [];
+  el.hidden = !(d.length || r.length);
+  el.innerHTML = el.hidden ? "" : filasCampos(d) + (r.length ? `<details><summary>${esc(tr("mas_info"))}</summary>${filasCampos(r)}</details>` : "");
+}
+
 function pintarVer() {
   const t = actual;
   const col = t.color || "#e3e7eb";
@@ -579,6 +600,7 @@ function pintarVer() {
   n.hidden = !t.numero || soloContenido;
   n.classList.toggle("largo", (t.numero || "").length > 20);
 
+  pintarCampos(t);
   const info = [];
   if (t.clase === "entrada" && t.evento) {
     info.push(`<p><b>${esc(tr("cuando"))}</b> ${esc(textoEvento(t))}</p>`);
