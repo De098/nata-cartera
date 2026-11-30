@@ -64,7 +64,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 .cab { display: flex; align-items: center; gap: 10px; margin: 8px 0 12px; }
 .cab h1 { flex: 1; margin: 0; font-size: 1.6rem; }
 .selbar[hidden] { display: none; }
-.selbar h1 { font-size: 1.1rem; min-width: 0; }
+.selbar h1 { font-size: 1.6rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .selbar .icono svg { width: 28px; height: 28px; }
 .selbtn { flex: none; min-height: 44px; padding: 0 10px; font-size: .85rem; }
 #lista { -webkit-touch-callout: none; }
@@ -357,7 +357,7 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
   <header class="cab selbar" id="selbar" hidden>
     <button id="selcerrar" class="icono" data-t-aria="sel_cerrar" aria-label="Cerrar selección"></button>
     <h1 id="selnum">0</h1>
-    <button id="seltodas" class="selbtn" data-t="sel_todas">Seleccionar todas</button>
+    <button id="seltodas" class="icono" data-t-aria="sel_todas" aria-label="Seleccionar todas"><svg viewBox="0 0 48 48" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round"><rect x="14" y="14" width="26" height="26" rx="5"/><path d="M8,32 V13 A5,5 0 0 1 13,8 H32"/><path d="M20,27 L25,32 L34,21"/></svg></button>
     <button id="selarch" class="icono"></button>
     <button id="selborrar" class="icono peligro" data-t-aria="borrar" aria-label="Borrar"></button>
   </header>

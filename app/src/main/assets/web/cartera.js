@@ -1192,7 +1192,7 @@ let selModo = false, finLarga = false;
 function actualizarSel() {
   if (selModo && !sel.size) { salirSel(); return; }
   document.querySelectorAll("#lista .fila").forEach(f => f.classList.toggle("sel", sel.has(f.dataset.id)));
-  $("#selnum").textContent = tr("sel_n", sel.size);
+  $("#selnum").textContent = sel.size; $("#selnum").setAttribute("aria-label", tr("sel_n", sel.size));   // solo el número: el texto entero no cabe junto a los botones
   const t = [...sel].map(id => datos.tarjetas.find(x => x.id === id)).filter(Boolean);
   const rest = t.length > 0 && t.every(x => x.archivada);
   $("#selarch").innerHTML = ICO.archivar;
