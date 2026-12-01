@@ -285,7 +285,9 @@ label.calarma > input:focus-visible { outline: 3px solid var(--acento); outline-
 #acercadlg #acercacerrar { min-height: 48px; border: 0; border-radius: 24px; }   /* como el «Cerrar» de Recordatorios */
 #ajustes .apie { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
 #ajustes .apie button { min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); border: 0; }
-html.estrecho #ajustes .acampo { flex-wrap: wrap; }
+html.estrecho #ajustes .acampo { flex-wrap: wrap; align-content: center; row-gap: 0; padding: 8px 0; }
+/* letra grande: si el valor baja de línea, va pegado a la derecha y sin hueco encima (1-dic, D) */
+html.estrecho #ajustes .acampo > .aval { margin-left: auto; max-width: 100%; min-height: 40px; }
 @media (min-width: 900px) { #ajustes .caja-ajustes { max-width: 680px; max-height: 88%; } }
 .caja { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
 .caja h3 { margin: 0 0 8px; font-size: 1.1rem; }
