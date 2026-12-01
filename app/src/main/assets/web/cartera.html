@@ -5,35 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-t="app">Cartera</title>
 <meta name="theme-color" content="#f6f5f4">
+<script src="/cartera/aspecto.js" data-puente="Cartera"></script>
 <script src="/cartera/local.js"></script>
 <script src="/cartera/textos.js"></script>
 <script>
 // Letra grande de Android (como en Recordatorios): la letra del WebView nunca crece sola; aquí se agranda TODO a la vez
 // con zoom CSS (tope 1,3; nunca menos de 300 px de ancho útil). Por debajo de 360 px se pone <html class="estrecho">.
+// Encima, el tamaño elegido en Ajustes → Aspecto (0,9 a 1,3), como en Recordatorios: todo junto, como mucho 1,6.
 (function () {
   var html = document.documentElement, base = 1;
   try { var e = Math.min(1.3, Number(window.Cartera.escala()) || 1); if (e > 1.01) base = e; } catch (x) {}
   function ponerZoom() {
-    var z = base, ancho = window.innerWidth || 0;
+    var z = Math.min(1.6, base * Aspecto.letra()), ancho = window.innerWidth || 0;
     if (z > 1 && ancho) z = Math.max(1, Math.min(z, ancho / 300));
     html.style.zoom = Math.abs(z - 1) > .01 ? z : "";
     html.classList.toggle("estrecho", !!ancho && ancho / z < 360);
   }
   ponerZoom();
   window.addEventListener("resize", ponerZoom);
+  Aspecto.alCambiar(ponerZoom);
 })();
 </script>
 <link rel="preload" href="/cartera/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* fuente Nunito (SIL Open Font License 1.1, ver web/nunito-LICENCIA.txt), guardada aquí: sin internet ni Google */
 @font-face { font-family: "Nunito"; src: url("/cartera/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
-/* Siempre tema claro: fondo claro y letra oscura (buen contraste a propósito, no hay tema oscuro) */
+/* Tema claro u oscuro: Ajustes → Aspecto (aspecto.js), como en Recordatorios */
 :root {
   color-scheme: light;
   --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #6f6a78; --linea: #e3e1e6;
   --acento: #3584e4; --acento-texto: #ffffff; --rojo: #c01c28; --verde: #26a269; --sel: #e6effb;
   --ambar-fondo: #fff1d6; --ambar-texto: #7a4a00; --rojo-fondo: #fde4e4;
   --borde: #78858f;   /* contorno, como el del icono de la app */
+}
+/* tema oscuro: los mismos grises y azules que el oscuro de Recordatorios (los códigos siguen sobre blanco para que se lean) */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo: #1e1e22; --tarjeta: #2a2a30; --texto: #f0eff3; --suave: #a6a2ad; --linea: #3a3a42;
+  --acento: #62a0ea; --acento-texto: #10131a; --rojo: #f66151; --verde: #57e389; --sel: #2f3a4a;
+  --ambar-fondo: #3a2e14; --ambar-texto: #f8c66b; --rojo-fondo: #3d2326;
+  --borde: #90a4ae;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--fondo); color: var(--texto);
@@ -48,7 +59,7 @@ button { border: 0; background: var(--tarjeta); border-radius: 12px; min-height:
 button:active { background: var(--sel); }
 button.primario { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
 button.peligro { color: var(--rojo); border-color: var(--rojo); }
-button.primario.peligro { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+button.primario.peligro { background: var(--rojo); color: var(--acento-texto); border-color: var(--rojo); }
 button.txt { background: none; border: 0; min-height: 44px; padding: 0 8px; color: var(--acento); font-size: 1.05rem; }
 button.icono { width: 48px; flex: none; padding: 0; font-size: 1.5rem; }
 input[type=text], input[type=password], input[type=search], input[type=date], input[type=time], select, textarea {
@@ -72,7 +83,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--acento); ou
 body.selmodo .fila-fila { -webkit-user-select: none; user-select: none; }
 body.selmodo .flecha, body.selmodo .acc { visibility: hidden; }
 .fila .chk { display: none; position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--borde); background: var(--tarjeta); align-items: center; justify-content: center; pointer-events: none; }
-.fila .chk svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; display: none; }
+.fila .chk svg { width: 18px; height: 18px; fill: none; stroke: var(--acento-texto); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; display: none; }
 body.selmodo .fila .chk { display: flex; }
 .fila.sel .fila-in { border-color: var(--acento); background: var(--sel); }
 .fila.sel .chk { background: var(--acento); border-color: var(--acento); }
@@ -345,7 +356,7 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
 .aviso-permiso p { margin: 0 0 8px; font-weight: 700; }
 .aviso-permiso button { width: 100%; }
 .toast { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 40; max-width: 520px; margin: 0 auto;
-  background: var(--texto); color: #fff; padding: 12px 16px; border-radius: 12px; font-weight: 700; text-align: center; }
+  background: var(--texto); color: var(--fondo); padding: 12px 16px; border-radius: 12px; font-weight: 700; text-align: center; }
 </style>
 </head>
 <body>
@@ -510,6 +521,8 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
   <div class="caja-ajustes" role="dialog" aria-modal="true">
     <header class="acab"><h2 data-t="ajustes">Ajustes</h2></header>
     <div class="cuerpo">
+      <!-- Aspecto: tema y letra, igual que en Recordatorios (lo pinta aspecto.js) -->
+      <div id="ajaspecto"></div>
       <h3 class="asec"><span class="aico" id="ajic1"></span><span data-t="aj_avisos">Avisos</span></h3>
       <div class="agrupo">
         <div id="ajavisosmal" class="aviso-permiso" hidden>

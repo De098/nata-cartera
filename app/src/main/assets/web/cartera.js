@@ -70,7 +70,7 @@ function avisar(msj, accion) {
   if (accion) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = accion.texto;
-    b.style.cssText = "margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:#fff;border:2px solid #fff;border-radius:8px;font-weight:700";
+    b.style.cssText = "margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:inherit;border:2px solid currentColor;border-radius:8px;font-weight:700";
     b.addEventListener("click", () => { t.hidden = true; clearTimeout(tTost); accion.fn(); });
     t.appendChild(b);
   }
@@ -1053,6 +1053,7 @@ function abrirAjustes() {
   $("#ajic4").innerHTML = T('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>');
   $("#ajic2").innerHTML = T('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>');
   $("#ajic3").innerHTML = T('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>');
+  if (!$("#ajaspecto").firstChild) { $("#ajaspecto").innerHTML = Aspecto.html(tr); Aspecto.enlazar($("#ajaspecto")); }
   const a = datos.ajustes || {};
   $("#ajhora").value = a.hora || "09:00";
   $("#ajprevio").value = String(a.previo != null ? a.previo : 1);

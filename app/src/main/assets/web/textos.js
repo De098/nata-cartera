@@ -7,6 +7,11 @@
 
 const TEXTOS = {
   es: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Aspecto", a_tema: "Tema", a_auto: "Automático", a_claro: "Claro", a_oscuro: "Oscuro",
+    a_tema_nota: "Automático: claro u oscuro según el móvil.",
+    a_letra: "Tamaño de la letra", a_letra_nota: "Agranda toda la app a la vez, también los botones.",
+    l_peq: "Pequeña", l_normal: "Normal", l_grande: "Grande", l_muygrande: "Muy grande",
     movimientos: "Movimientos",
     mov_ninguno: "Todavía no hay movimientos",
     mov_saldo: "saldo {0}",
@@ -154,6 +159,11 @@ const TEXTOS = {
     saldo_ph: "Sin saldo",
   },
   en: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Appearance", a_tema: "Theme", a_auto: "Auto", a_claro: "Light", a_oscuro: "Dark",
+    a_tema_nota: "Auto: light or dark to match your phone.",
+    a_letra: "Text size", a_letra_nota: "Scales the whole app at once, buttons included.",
+    l_peq: "Small", l_normal: "Normal", l_grande: "Large", l_muygrande: "Extra large",
     movimientos: "Transactions",
     mov_ninguno: "No transactions yet",
     mov_saldo: "balance {0}",
@@ -299,6 +309,11 @@ const TEXTOS = {
   },
   // francés (France): espacio fino antes de «:» «?» y comillas « »
   fr: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Apparence", a_tema: "Thème", a_auto: "Auto", a_claro: "Clair", a_oscuro: "Sombre",
+    a_tema_nota: "Auto : clair ou sombre, comme votre téléphone.",
+    a_letra: "Taille du texte", a_letra_nota: "Agrandit toute l’appli d’un coup, boutons compris.",
+    l_peq: "Petite", l_normal: "Normale", l_grande: "Grande", l_muygrande: "Très grande",
     movimientos: "Mouvements",
     mov_ninguno: "Aucun mouvement pour l’instant",
     mov_saldo: "solde {0}",
@@ -444,6 +459,11 @@ const TEXTOS = {
   },
   // catalán
   ca: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Aparença", a_tema: "Tema", a_auto: "Automàtic", a_claro: "Clar", a_oscuro: "Fosc",
+    a_tema_nota: "Automàtic: clar o fosc segons el mòbil.",
+    a_letra: "Mida de la lletra", a_letra_nota: "Fa més gran o més petita tota l’app alhora, botons inclosos.",
+    l_peq: "Petita", l_normal: "Normal", l_grande: "Gran", l_muygrande: "Molt gran",
     movimientos: "Moviments",
     mov_ninguno: "Encara no hi ha moviments",
     mov_saldo: "saldo {0}",
@@ -589,6 +609,11 @@ const TEXTOS = {
   },
   // alemán
   de: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Darstellung", a_tema: "Design", a_auto: "Automatisch", a_claro: "Hell", a_oscuro: "Dunkel",
+    a_tema_nota: "Automatisch: hell oder dunkel wie dein Handy.",
+    a_letra: "Schriftgröße", a_letra_nota: "Vergrößert die ganze App auf einmal, Schaltflächen inklusive.",
+    l_peq: "Klein", l_normal: "Normal", l_grande: "Groß", l_muygrande: "Sehr groß",
     movimientos: "Buchungen",
     mov_ninguno: "Noch keine Buchungen",
     mov_saldo: "Guthaben {0}",
@@ -734,6 +759,11 @@ const TEXTOS = {
   },
   // italiano
   it: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Aspetto", a_tema: "Tema", a_auto: "Automatico", a_claro: "Chiaro", a_oscuro: "Scuro",
+    a_tema_nota: "Automatico: chiaro o scuro come il telefono.",
+    a_letra: "Dimensione del testo", a_letra_nota: "Ingrandisce tutta l’app insieme, pulsanti compresi.",
+    l_peq: "Piccolo", l_normal: "Normale", l_grande: "Grande", l_muygrande: "Molto grande",
     movimientos: "Movimenti",
     mov_ninguno: "Ancora nessun movimento",
     mov_saldo: "saldo {0}",
@@ -879,6 +909,11 @@ const TEXTOS = {
   },
   // portugués (de Portugal)
   pt: {
+    // Ajustes → Aspecto (tema y letra), los mismos textos que Recordatorios
+    a_aspecto: "Aspeto", a_tema: "Tema", a_auto: "Automático", a_claro: "Claro", a_oscuro: "Escuro",
+    a_tema_nota: "Automático: claro ou escuro, como o telemóvel.",
+    a_letra: "Tamanho do texto", a_letra_nota: "Aumenta ou reduz toda a app de uma vez, botões incluídos.",
+    l_peq: "Pequeno", l_normal: "Normal", l_grande: "Grande", l_muygrande: "Muito grande",
     movimientos: "Movimentos",
     mov_ninguno: "Ainda não há movimentos",
     mov_saldo: "saldo {0}",

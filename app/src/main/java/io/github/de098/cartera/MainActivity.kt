@@ -78,6 +78,27 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun escala(): Float = resources.configuration.fontScale
 
+        /** Tema elegido en Ajustes → Aspecto (aspecto.js): fondo de la ventana e iconos de las barras del sistema
+         *  a juego, claros u oscuros (como en Recordatorios). */
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun tema(oscuro: Boolean, fondo: String) {
+            val c = try { Color.parseColor(fondo) } catch (_: Exception) { return }
+            runOnUiThread {
+                web.setBackgroundColor(c)
+                (web.parent as? View)?.setBackgroundColor(c)
+                window.decorView.setBackgroundColor(c)
+                if (Build.VERSION.SDK_INT >= 30) {
+                    val claras = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                    window.insetsController?.setSystemBarsAppearance(if (oscuro) 0 else claras, claras)
+                } else {
+                    val claras = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    val f = window.decorView.systemUiVisibility and claras.inv()
+                    window.decorView.systemUiVisibility = if (oscuro) f else f or claras
+                }
+            }
+        }
+
         /** Contesta /cartera/…: devuelve {estado, tipo, cuerpo}. */
         @JavascriptInterface
         fun pedir(metodo: String, ruta: String, cuerpo: String): String =
