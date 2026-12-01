@@ -359,6 +359,11 @@ html.estrecho #ajustes .acampo { flex-wrap: wrap; }
 .aviso-permiso button { width: 100%; }
 .toast { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 40; max-width: 520px; margin: 0 auto;
   background: var(--texto); color: var(--fondo); padding: 12px 16px; border-radius: 12px; font-weight: 700; text-align: center; }
+/* 1-dic (D): la firma ya no flota encima de lo demás: va al fondo de la página. Con poco contenido queda abajo del todo
+   de la pantalla; con mucho, después de lo último (en el hueco de abajo de main), y nunca tapa nada */
+body { position: relative; min-height: 100vh; min-height: 100dvh; }
+.firma { position: absolute; }
+html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
