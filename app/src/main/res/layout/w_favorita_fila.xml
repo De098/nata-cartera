@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 1-dic: cada favorita es una tarjeta entera con su color (antes solo una rayita); el fondo es una imagen
+     pintada por la app porque HyperOS no respeta los tintes en los widgets. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/fila" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
-    <ImageView android:id="@+id/barra" android:layout_width="6dp" android:layout_height="40dp" android:src="@drawable/w_barra"
-        android:scaleType="fitXY" android:contentDescription="@null"/>
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-        android:orientation="vertical" android:layout_marginStart="10dp">
-        <TextView android:id="@+id/t" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="16dp" android:textStyle="bold" android:textColor="#241F31" android:maxLines="1" android:ellipsize="end" android:fontFamily="@font/nunito"/>
-        <TextView android:id="@+id/s" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="13dp" android:textColor="#6F6A78" android:maxLines="1" android:ellipsize="end" android:fontFamily="@font/nunito"/>
-    </LinearLayout>
+    android:orientation="vertical" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="54dp">
+        <ImageView android:id="@+id/fondo" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_barra"
+            android:scaleType="fitXY" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical"
+            android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp">
+            <TextView android:id="@+id/t" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="16dp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:fontFamily="@font/nunito"/>
+            <TextView android:id="@+id/s" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="13dp" android:textColor="#E6FFFFFF" android:maxLines="1" android:ellipsize="end" android:fontFamily="@font/nunito"/>
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

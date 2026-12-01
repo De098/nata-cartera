@@ -6,7 +6,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.net.Uri
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -55,6 +59,22 @@ object Widgets {
     }
 
     class Fila(val id: String, val nombre: String, val sub: String, val color: Int)
+
+    /** 1-dic: fondo de cada fila, una tarjeta redondeada de su color, del ancho del widget (HyperOS no respeta los tintes). */
+    private val fondos = HashMap<String, Bitmap>()
+    fun fondo(c: Context, color: Int, anchoDp: Int): Bitmap = fondos.getOrPut("$color|$anchoDp") {
+        val d = c.resources.displayMetrics.density
+        val w = (anchoDp * d).toInt().coerceAtLeast(1); val h = (54 * d).toInt(); val r = 12 * d
+        Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+            Canvas(it).drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        }
+    }
+
+    /** Color claro (amarillo, gris…) → letra oscura; si no, blanca. */
+    fun esClaro(color: Int): Boolean {
+        fun lin(v: Int) = (v / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(Color.red(color)) + 0.7152 * lin(Color.green(color)) + 0.0722 * lin(Color.blue(color)) > 0.4
+    }
 }
 
 class WFavoritas : AppWidgetProvider() {
@@ -66,11 +86,15 @@ class WFavoritas : AppWidgetProvider() {
 
 /** Da las filas de la lista del widget. */
 class ServicioFavoritas : RemoteViewsService() {
-    override fun onGetViewFactory(i: Intent): RemoteViewsFactory = FabricaFavoritas(applicationContext)
+    override fun onGetViewFactory(i: Intent): RemoteViewsFactory =
+        FabricaFavoritas(applicationContext, i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
 }
 
-private class FabricaFavoritas(val c: Context) : RemoteViewsService.RemoteViewsFactory {
+private class FabricaFavoritas(val c: Context, val wid: Int) : RemoteViewsService.RemoteViewsFactory {
     private var filas: List<Widgets.Fila> = emptyList()
+    /** ancho de la fila en dp: el del widget (de pie) menos el margen de dentro */
+    private fun ancho(): Int = (AppWidgetManager.getInstance(c).getAppWidgetOptions(wid)
+        .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300).takeIf { it > 0 } ?: 300) - 24
     override fun onCreate() { Nucleo.iniciar(c) }
     override fun onDataSetChanged() { filas = try { Widgets.listaFavoritas() } catch (_: Exception) { emptyList() } }
     override fun onDestroy() {}
@@ -81,7 +105,10 @@ private class FabricaFavoritas(val c: Context) : RemoteViewsService.RemoteViewsF
             setTextViewText(R.id.t, f.nombre)
             setTextViewText(R.id.s, f.sub)
             setViewVisibility(R.id.s, if (f.sub.isBlank()) android.view.View.GONE else android.view.View.VISIBLE)
-            setInt(R.id.barra, "setColorFilter", f.color)
+            setImageViewBitmap(R.id.fondo, Widgets.fondo(c, f.color, ancho()))
+            val claro = Widgets.esClaro(f.color)
+            setTextColor(R.id.t, if (claro) 0xFF241F31.toInt() else Color.WHITE)
+            setTextColor(R.id.s, if (claro) 0xCC241F31.toInt() else 0xE6FFFFFF.toInt())
             setOnClickFillInIntent(R.id.fila, Intent().putExtra(MainActivity.EXTRA_ID, f.id))
         }
     }
