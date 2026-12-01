@@ -341,9 +341,21 @@ function pintarTransp(cont, valor, alCambiar) {
   };
 }
 
+/** Días que faltan para el evento de una entrada (0 = hoy, negativo = ya pasó). */
+function diasAlEvento(t) {
+  const [y, m, d] = t.evento.slice(0, 10).split("-").map(Number);
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  return Math.round((new Date(y, m - 1, d) - hoy) / 864e5);
+}
+
 function filaHtml(t, hueco) {
   const col = t.color || "#c9d1d8";
   const ins = [];
+  // 1-dic: las entradas de esta semana, resaltadas («Hoy» en verde; «Mañana» y «En N días» en azul)
+  if (t.clase === "entrada" && t.evento && !t.archivada) {
+    const n = diasAlEvento(t);
+    if (n >= 0 && n <= 7) ins.push(`<span class="ins cerca${n === 0 ? " hoy" : ""}">${esc(n === 0 ? tr("ev_hoy") : n === 1 ? tr("ev_manana") : tr("ev_en", n))}</span>`);
+  }
   if (t.clase === "entrada" && t.evento) ins.push(`<span class="ins">${esc(textoEvento(t))}</span>`);
   if (t.clase !== "entrada" && tieneSaldo(t)) ins.push(`<span class="ins">${esc(textoSaldo(t.saldo, t.saldoUnidad))}</span>`);
   if (t._caduca === "caducada") ins.push(`<span class="ins mal">${esc(tr("caducada"))}</span>`);
