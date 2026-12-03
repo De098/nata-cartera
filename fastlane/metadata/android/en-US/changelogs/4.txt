@@ -1,0 +1,1 @@
+Tickets in PDF: when you attach the PDF of a ticket, its code is found and added to the card; the ▾ menu opens the PDF in your phone's reader. Renfe train tickets: their QR code is recognised, the booking reference shows below it and the card takes the travel date (and time, if the PDF has it). The app is now called "Nata Cartera". With large text, titles are no longer cut off.
