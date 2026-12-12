@@ -1,0 +1,4 @@
+Balance on each card, in money or points: set it by hand, then add or subtract.
+Transactions: balance history with date and note.
+"Send to another phone": share a card with its attachments.
+Settings in a centred window, with switches.

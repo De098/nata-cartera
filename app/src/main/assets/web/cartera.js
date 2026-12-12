@@ -287,24 +287,27 @@ function pintarMov() {
 }
 function abrirMov(t) { movT = t; pintarMov(); $("#movdlg").hidden = false; }
 function cerrarMov() { $("#movdlg").hidden = true; movT = null; }
-async function guardarMovs(lista) {
+// 2-dic: la tarjeta se coge antes de esperar; si mientras tanto se cierra la ventana (atrás), no falla
+async function guardarMovs(t, lista) {
   try {
-    await api("/cartera/guardar", "POST", {id: movT.id, movimientos: lista});
+    await api("/cartera/guardar", "POST", {id: t.id, movimientos: lista});
     await cargar();
-    const n = datos.tarjetas.find(x => x.id === movT.id);
-    if (n) { movT = n; if (actual && actual.id === n.id) actual = n; pintarMov(); }
+    const n = datos.tarjetas.find(x => x.id === t.id);
+    if (n) { if (actual && actual.id === n.id) actual = n; if (movT && movT.id === n.id) { movT = n; pintarMov(); } }
   } catch (e) { avisar(e.message); }
 }
 $("#movlista").addEventListener("click", async e => {
   const b = e.target.closest("button[data-i]");
-  if (!b || !movT) return;
+  const t = movT;
+  if (!b || !t) return;
   if (!await preguntar(tr("mov_borrar_preg"), tr("borrar"))) return;   // borrar uno NO cambia el saldo actual
-  const l = movsDe(movT).slice(); l.splice(Number(b.dataset.i), 1);
-  guardarMovs(l);
+  const l = movsDe(t).slice(); l.splice(Number(b.dataset.i), 1);
+  guardarMovs(t, l);
 });
 $("#movvaciar").onclick = async () => {
-  if (!movT || !await preguntar(tr("mov_vaciar_preg"), tr("mov_vaciar"))) return;
-  guardarMovs([]);
+  const t = movT;
+  if (!t || !await preguntar(tr("mov_vaciar_preg"), tr("mov_vaciar"))) return;
+  guardarMovs(t, []);
 };
 $("#movcerrar").onclick = cerrarMov;
 $("#vmov").onclick = () => { if (actual) abrirMov(actual); };
