@@ -149,6 +149,7 @@ class EscanerActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        ocupado = false   // una lectura cortada al salir dejaba el escáner sin leer nada más
         hiloCamara = HandlerThread("camara").also { it.start(); manejadorCamara = Handler(it.looper) }
         hiloLectura = HandlerThread("lectura").also { it.start(); manejadorLectura = Handler(it.looper) }
         if (textura.isAvailable) abrirCamara()
@@ -205,6 +206,8 @@ class EscanerActivity : Activity() {
 
             cm.openCamera(id, object : CameraDevice.StateCallback() {
                 override fun onOpened(c: CameraDevice) {
+                    // 22-dic: se salió del escáner mientras se abría: si no se cierra aquí, la cámara se queda encendida
+                    if (lector == null || camara != null || terminado) { c.close(); return }
                     camara = c
                     try {
                         val superficie = Surface(textura.surfaceTexture)

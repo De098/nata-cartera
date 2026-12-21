@@ -118,6 +118,7 @@ let actual = null;      // tarjeta que se está viendo
 let ed = null;          // tarjeta que se está editando (copia de trabajo)
 let edNueva = false;    // el editor es de una tarjeta nueva
 let edNumeroOrig = "";  // el número tal como estaba al abrir el editor
+let edCodigoOrig = null;  // {codigo, bruto} apartados mientras el número es otro; vuelven si se deja como estaba
 
 async function cargar() {
   try {
@@ -497,8 +498,8 @@ function pintarLista() {
     const hueco = nf > 0 && nf < el.length && i === nf - 1;
     return x.t ? filaHtml(x.t, hueco) : viajeHtml(x, hueco);
   }).join("");
-  if (selModo) {   // quita de la selección lo que ya no existe; sin ninguna, se sale del modo
-    for (const id of [...sel]) if (!datos.tarjetas.some(t => t.id === id)) sel.delete(id);
+  if (selModo) {   // quita de la selección lo que ya no existe o no se ve; sin ninguna, se sale del modo
+    for (const id of [...sel]) if (!l.some(t => t.id === id)) sel.delete(id);
     actualizarSel();
   }
   const v = $("#vacio");
@@ -514,6 +515,7 @@ function pintarLista() {
 $("#seg").addEventListener("click", e => {
   const b = e.target.closest("button[data-s]");
   if (!b) return;
+  if (selModo) salirSel();   // lo elegido en una pestaña no se arrastra a otra
   seg = b.dataset.s;
   document.querySelectorAll("#seg button").forEach(x => x.classList.toggle("on", x === b));
   pintarLista();
@@ -801,7 +803,7 @@ function abrirEditor(t) {
     : JSON.parse(JSON.stringify(t));
   ed.adjuntos = ed.adjuntos || [];
   ed.caducaAvisos = ed.caducaAvisos || (aj.caduca || []).slice();
-  edNumeroOrig = ed.numero || "";
+  edNumeroOrig = ed.numero || ""; edCodigoOrig = null;
   edNueva = nueva;
   $("#eleido").hidden = true; $("#epregunta").hidden = true; $("#pcuando").hidden = true;
   $("#etitulo").textContent = nueva ? tr("nueva_tarjeta") : tr("editar_titulo");
@@ -828,6 +830,14 @@ function abrirEditor(t) {
   $("#editar").hidden = false;
   $("#editar").scrollTop = 0;
   bloquear();
+  edInicial = fotoEditor();
+}
+
+/** Estado del editor (campos + código + adjuntos) para saber si hay cambios sin guardar. */
+let edInicial = "";
+function fotoEditor() {
+  const v = [...$("#editar").querySelectorAll("input,textarea,select")].map(x => x.type === "checkbox" ? x.checked : x.value);
+  return JSON.stringify([v, ed && ed.codigo, ed && ed.bruto, ed && (ed.adjuntos || []).length, ed && ed.color, ed && ed.transporte]);
 }
 
 /** El desplegable «Viaje» del editor: Ninguno, los que hay y «Crear un viaje nuevo…». */
@@ -846,6 +856,11 @@ $("#eviaje").addEventListener("change", () => {
   if (nuevo) $("#eviajenuevo").focus();
 });
 
+/** «Cancelar» y el botón atrás: con cambios sin guardar se pregunta antes (22-dic; antes se perdían sin avisar). */
+async function salirEditor() {
+  if (fotoEditor() !== edInicial && !(await preguntar(tr("descartar_solo"), tr("descartar")))) return;
+  if (ed) cerrarEditor();
+}
 function cerrarEditor() {
   $("#editar").hidden = true;
   ed = null;
@@ -878,7 +893,12 @@ function vistaPrevia() {
 }
 
 $("#enumero").addEventListener("input", () => {
-  if ($("#enumero").value.trim() !== edNumeroOrig) { ed.codigo = ""; ed.bruto = ""; }   // otro número: el código ya no lleva lo de antes
+  if ($("#enumero").value.trim() !== edNumeroOrig) {   // otro número: el código ya no lleva lo de antes
+    if (!edCodigoOrig) edCodigoOrig = {codigo: ed.codigo, bruto: ed.bruto};
+    ed.codigo = ""; ed.bruto = "";
+  } else if (edCodigoOrig) {   // tecla de más y borrada: el código original vuelve (antes se perdía)
+    ed.codigo = edCodigoOrig.codigo; ed.bruto = edCodigoOrig.bruto; edCodigoOrig = null;
+  }
   vistaPrevia();
 });
 $("#etipo").addEventListener("change", vistaPrevia);
@@ -911,7 +931,7 @@ $("#eadj").addEventListener("click", e => {
 $("#escanear").onclick = () => { if (puente) puente.escanear(); else avisar(tr("solo_app")); };
 $("#egaleria").onclick = () => { if (puente) puente.galeria(); else avisar(tr("solo_app")); };
 $("#eadjuntar").onclick = () => { if (puente) puente.adjuntar(ed.id); else avisar(tr("solo_app")); };
-$("#ecancelar").onclick = cerrarEditor;
+$("#ecancelar").onclick = salirEditor;
 
 async function guardar() {
   const nombre = $("#enombre").value.trim();
@@ -984,7 +1004,7 @@ function aplicarReconocido(r) {
   if (r.numero) {   // billete que lleva un localizador (Renfe…): el código entero se dibuja y debajo se enseña solo el localizador
     if (!ed.codigo) ed.codigo = $("#enumero").value.trim();
     $("#enumero").value = r.numero;
-    edNumeroOrig = r.numero;   // lo ha puesto el código: no es «otro número»
+    edNumeroOrig = r.numero; edCodigoOrig = null;   // lo ha puesto el código: no es «otro número»
     vistaPrevia();
   }
   const l = $("#eleido");
@@ -1182,6 +1202,7 @@ $("#ajimportar").onclick = () => { if (puente) puente.importar(); else avisar(tr
 // ---------------------------------------------------------------- lo que llega de la app y el botón atrás
 
 function cerrarTodo() {
+  if (selModo) salirSel();
   if (!$("#dlg").hidden) cerrarDlg(false);
   $("#cont").hidden = true; $("#vnomdlg").hidden = true; $("#viajedlg").hidden = true;
   if (!$("#saldodlg").hidden) cerrarSaldo();
@@ -1208,7 +1229,7 @@ function aplicarCodigoLeido(m, texto) {
     ed.bruto = m.bruto; ed.codigo = m.numero || "";
     $("#enumero").value = "";
   } else $("#enumero").value = m.numero || "";
-  edNumeroOrig = $("#enumero").value;   // viene del código: no es «otro número»
+  edNumeroOrig = $("#enumero").value; edCodigoOrig = null;   // viene del código: no es «otro número»
   if ((datos.formatos || []).some(f => f[0] === m.formato)) $("#etipo").value = m.formato;
   vistaPrevia();
   avisar(texto || tr("codigo_leido"));
@@ -1241,7 +1262,10 @@ window.alNativo = m => {
     avisosOk = !!m.activos;
     pintarAvisosMal();
   } else if (m.tipo === "abrir") {
-    if (cargado) abrirDesdeAviso(m.id, true); else pendienteAbrir = m.id;
+    if (!cargado) pendienteAbrir = m.id;
+    else if (ed && !$("#editar").hidden && fotoEditor() !== edInicial) {   // con cambios a medias, se pregunta antes de cerrar el editor
+      preguntar(tr("descartar_solo"), tr("descartar")).then(si => { if (si) abrirDesdeAviso(m.id, true); });
+    } else abrirDesdeAviso(m.id, true);
   } else if (m.tipo === "recargar") {
     if (cargado) cargar();
   }
@@ -1259,7 +1283,7 @@ window.atras = () => {
   if (!$("#vnomdlg").hidden) { $("#vnomdlg").hidden = true; return true; }
   if (!$("#viajedlg").hidden) { $("#viajedlg").hidden = true; return true; }
   if (!$("#acercadlg").hidden) { cerrarAcerca(); return true; }
-  if (!$("#editar").hidden) { cerrarEditor(); return true; }
+  if (!$("#editar").hidden) { salirEditor(); return true; }
   if (!$("#ajustes").hidden) { cerrarAjustes(); return true; }
   if (!$("#ver").hidden) { cerrarVer(); return true; }
   if (abierta) {   // desplegable de opciones de una tarjeta
@@ -1328,6 +1352,7 @@ $("#selborrar").onclick = async () => {
   const l = $("#lista"); let tim = 0, x0 = 0, y0 = 0, fila = null;
   const parar = () => { clearTimeout(tim); tim = 0; };
   l.addEventListener("pointerdown", e => {
+    finLarga = false;   // si la pulsación larga de antes no acabó en clic, no se come el toque de ahora
     if (selModo || e.button > 0) return;
     const ff = e.target.closest(".fila-fila");
     if (!ff || e.target.closest("button")) return;
