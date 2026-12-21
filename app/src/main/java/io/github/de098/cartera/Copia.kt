@@ -145,7 +145,12 @@ object Copia {
             val m = ADJUNTO.matchEntire(e.name) ?: continue
             val destino = File(File(Nucleo.adjuntos, m.groupValues[1]), m.groupValues[2])
             destino.parentFile?.mkdirs()
-            z.getInputStream(e).use { i -> destino.outputStream().use { o -> i.copyTo(o) } }
+            // entero en un archivo provisional y luego a su sitio: con el disco lleno no se estropea el que ya había
+            val tmp = File(destino.parentFile, "." + destino.name + ".tmp")
+            try {
+                z.getInputStream(e).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                if (!tmp.renameTo(destino)) throw java.io.IOException("no se pudo guardar ${destino.name}")
+            } finally { tmp.delete() }
         }
         for (e in z.entries()) {
             val m = TARJETA.matchEntire(e.name) ?: continue

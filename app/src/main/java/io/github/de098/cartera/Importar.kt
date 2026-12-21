@@ -25,7 +25,7 @@ class Ficha(
 )
 
 /**
- * Una importación en marcha: guarda las fichas (sin duplicar las que ya están: mismo nombre y número) y cuenta lo que
+ * Una importación en marcha: guarda las fichas (sin duplicar las que ya están, ver [Lote.repetida]) y cuenta lo que
  * pasa para el resumen final.
  */
 class Lote(var origen: String) {
@@ -33,20 +33,27 @@ class Lote(var origen: String) {
     var conFechas = false
     val ids = mutableListOf<String>()   // las importadas y las que ya estaban (para abrir la tarjeta)
 
-    private fun clave(nombre: String, numero: String, codigo: String, extra: String = "") =
-        (nombre + "|" + numero.ifEmpty { codigo.ifEmpty { extra } }).lowercase()
-    private val yaEstan: MutableMap<String, String> by lazy {
-        val m = mutableMapOf<String, String>()
-        for (j in Tarjetas.todas()) m[clave(j.optString("nombre"), j.optString("numero"), j.optString("codigo"))] = j.optString("id")
-        m
+    private class Ya(val id: String, val nombre: String, val numero: String, val codigo: String, val fechas: String)
+    private val yaEstan: MutableList<Ya> by lazy {
+        Tarjetas.todas().map { j -> Ya(j.optString("id"), j.optString("nombre"), j.optString("numero"), j.optString("codigo"),
+            j.optString("evento") + "|" + j.optString("caduca")) }.toMutableList()
     }
+
+    /** La misma: mismo nombre y número, y el mismo código si las dos lo tienen (dos entradas de una compra llevan el mismo
+     *  número de pedido y distinto código). Sin número ni código que comparar, las mismas fechas. */
+    private fun repetida(x: Ya): String? = yaEstan.firstOrNull { y ->
+        val dosCodigos = x.codigo.isNotEmpty() && y.codigo.isNotEmpty()
+        y.nombre.equals(x.nombre, ignoreCase = true) && y.numero.equals(x.numero, ignoreCase = true) &&
+            (!dosCodigos || x.codigo == y.codigo) && (x.numero.isNotEmpty() || dosCodigos || x.fechas == y.fechas)
+    }?.id
 
     fun anadir(f: Ficha) {
         val nombre = f.nombre.trim().take(80)
         val numero = f.numero.trim()
         if (numero.isEmpty() && f.codigo.isEmpty() && !f.sinNumeroVale) { omitidas++; return }
-        val k = clave(nombre, numero, f.codigo, (f.evento?.let { it.dia.toString() + it.hora } ?: "") + f.caduca)
-        yaEstan[k]?.let { repetidas++; ids += it; return }
+        val evento = f.evento?.let { it.dia.atTime(it.hora ?: java.time.LocalTime.MIDNIGHT).format(Nucleo.ISO_MIN) } ?: ""
+        fun ya(id: String) = Ya(id, nombre, numero, f.codigo, evento + "|" + f.caduca)
+        repetida(ya(""))?.let { repetidas++; ids += it; return }
 
         var tipo = f.tipo ?: "NINGUNO"
         val contenido = f.codigo.ifEmpty { numero }
@@ -59,7 +66,7 @@ class Lote(var origen: String) {
             .put("nota", f.nota).put("color", f.color).put("favorita", f.favorita).put("caduca", f.caduca)
         if (f.evento != null) {
             j.put("clase", "entrada")
-                .put("evento", f.evento.dia.atTime(f.evento.hora ?: java.time.LocalTime.MIDNIGHT).format(Nucleo.ISO_MIN))
+                .put("evento", evento)
                 .put("eventoHora", f.evento.hora != null)
         } else j.put("clase", "tarjeta")
         if (f.codigo.isNotEmpty() && tipo != "NINGUNO") j.put("codigo", f.codigo)
@@ -83,7 +90,7 @@ class Lote(var origen: String) {
             val estado = JSONObject().put("uso", f.uso)
             if (f.archivada) estado.put("archivada", true).put("conservar", true)
             Tarjetas.completarImportada(id, estado)
-            yaEstan[k] = id
+            yaEstan += ya(id)
             ids += id
             nuevas++
             if (f.caduca.isNotEmpty() || f.evento != null) conFechas = true
