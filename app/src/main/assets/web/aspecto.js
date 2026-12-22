@@ -57,7 +57,11 @@ html .agrupo .aseg { display: grid; grid-auto-flow: column; grid-auto-columns: 1
 html .agrupo .aseg button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: auto;
   min-width: 0; min-height: 46px; margin: 0; padding: 6px 2px; border: 0; border-radius: 9px; background: none; color: var(--suave); box-shadow: none;
   font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.15; cursor: pointer; overflow-wrap: anywhere; }
-html .agrupo .aseg button.este { background: var(--tarjeta); color: var(--acento); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+html .agrupo .aseg button.este { background: var(--tarjeta); color: var(--acento-letra, var(--acento)); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+html .agrupo .aseg button { letter-spacing: -.02em; }   /* «Automatique» entero en su sitio */
+/* letra grande: «Automático» y «Pequeña» no se parten por la mitad */
+html.estrecho .agrupo .aseg button { font-size: .72rem; overflow-wrap: normal; hyphens: none; padding-left: 2px; padding-right: 2px; }
+html.estrecho .agrupo .aseg small { font-size: .64rem; }
 html .agrupo .aseg b { line-height: 1; font-weight: 800; }
 html .agrupo .aseg small { font-size: .72rem; }
 html .agrupo .aseg i { display: flex; gap: 2px; height: 26px; align-items: center; }

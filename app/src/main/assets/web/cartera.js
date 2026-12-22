@@ -70,7 +70,7 @@ function avisar(msj, accion) {
   if (accion) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = accion.texto;
-    b.style.cssText = "margin-left:12px;min-height:32px;padding:0 12px;background:transparent;color:inherit;border:2px solid currentColor;border-radius:8px;font-weight:700";
+    b.style.cssText = "margin-left:12px;min-height:40px;padding:0 12px;background:transparent;color:inherit;border:2px solid currentColor;border-radius:8px;font-weight:700";
     b.addEventListener("click", () => { t.hidden = true; clearTimeout(tTost); accion.fn(); });
     t.appendChild(b);
   }
@@ -418,9 +418,9 @@ function viajeHtml(b, hueco) {
     `<div class="viaje-t"><span class="viaje-nombre">${iconoTransp(transporteViaje(b.v.id))}${esc(b.v.nombre)}</span><span class="viaje-sub">${esc(tr("viaje_n", b.legs.length) + (rango ? " · " + rango : ""))}</span></div>` +
     `<button type="button" class="txt" data-vop="ver">${esc(tr("viaje_ver"))}</button>` +
     `<button type="button" class="flecha" data-vop="menu" aria-label="${esc(tr("opciones"))}" aria-expanded="${abre}">▾</button></div>` +
-    `<div class="viaje-op">${todos.length > 1 ? `<button type="button" data-vop="enviar"><span class="ic">${ICO.enviar}</span>${esc(tr("viaje_enviar"))}</button>` : ""}<button type="button" data-vop="renombrar">${esc(tr("viaje_renombrar"))}</button>` +
-    `<button type="button" data-vop="archivar">${esc(hayActivos ? tr("viaje_archivar") : tr("viaje_restaurar"))}</button>` +
-    `<button type="button" data-vop="deshacer" class="peligro">${esc(tr("viaje_deshacer"))}</button></div>` +
+    `<div class="viaje-op">${todos.length > 1 ? `<button type="button" data-vop="enviar"><span class="ic">${ICO.enviar}</span>${esc(tr("viaje_enviar"))}</button>` : ""}<button type="button" data-vop="renombrar"><span class="ic">${ICO.editar}</span>${esc(tr("viaje_renombrar"))}</button>` +
+    `<button type="button" data-vop="archivar"><span class="ic">${hayActivos ? ICO.archivar : ICO.restaurar}</span>${esc(hayActivos ? tr("viaje_archivar") : tr("viaje_restaurar"))}</button>` +
+    `<button type="button" data-vop="deshacer" class="peligro"><span class="ic">${ICO.cerrar}</span>${esc(tr("viaje_deshacer"))}</button></div>` +
     b.legs.map(t => filaHtml(t, false)).join("") + `</div>`;
 }
 
@@ -811,7 +811,7 @@ function abrirEditor(t) {
   $("#enumero").value = ed.numero || "";
   $("#etipo").value = ed.tipo || "NINGUNO";
   $("#enota").value = ed.nota || "";
-  $("#esaldov").value = typeof ed.saldo === "number" ? String(ed.saldo) : "";
+  $("#esaldov").value = typeof ed.saldo === "number" ? String(ed.saldo).replace(".", (1.1).toLocaleString(navigator.language || IDIOMA)[1]) : "";   // 12,4 y no 12.4 donde se escribe con coma
   $("#efav").checked = !!ed.favorita;
   $("#ecobro").checked = Number(ed.cobro) > 0;
   $("#ecobrov").value = Number(ed.cobro) > 0 ? String(ed.cobro) : "";
