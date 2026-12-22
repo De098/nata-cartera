@@ -1,0 +1,9 @@
+Viajes: varios billetes juntos.
+Copia de seguridad con contraseña.
+Selección múltiple para archivar o borrar.
+Botón «Cartera» en los ajustes rápidos.
+Cobro automático del saldo al enseñar el código.
+Más datos en billetes de tren y pases .pkpass.
+«Hoy» y «Mañana» en las entradas de la semana.
+Tema claro u oscuro y tamaño de la letra.
+Arreglado: brillo al máximo en HyperOS 4 e importar entradas parecidas.

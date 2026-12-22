@@ -1,0 +1,4 @@
+Saldo en cada tarjeta, en dinero o en puntos: lo pones a mano y sumas o restas.
+Movimientos: historial del saldo con fecha y nota.
+«Enviar a otro móvil»: manda una tarjeta con sus adjuntos por el menú compartir.
+Ajustes en una ventana centrada y con interruptores.

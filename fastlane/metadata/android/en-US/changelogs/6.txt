@@ -1,0 +1,9 @@
+Trips: several tickets together.
+Password-protected backup.
+Multiple selection to archive or delete.
+“Cartera” button in Quick Settings.
+Automatic balance charge when showing the code.
+More details in train tickets and .pkpass passes.
+“Today” and “Tomorrow” on this week's tickets.
+Light or dark theme and text size.
+Fixed: full brightness on HyperOS 4, and importing similar tickets.
